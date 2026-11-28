@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, Plus, HeartPulse, Truck, Activity, Info } from "lucide-react";
+import { WorkspaceWelcome, WorkspaceState } from "@/components/layout/PortalShell";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -50,17 +51,17 @@ export default function FarmerHome() {
   });
 
   if (isLoading) {
-    return <div className="flex h-64 items-center justify-center text-[var(--color-text-muted)]">Loading dashboard...</div>;
+    return <WorkspaceState loading />;
   }
 
   if (isError || !data) {
-    return <div className="text-red-500">Error loading dashboard.</div>;
+    return <WorkspaceState />;
   }
 
   const { farm, attention_items, medicine_stock } = data as DashboardData;
 
   if (!farm?.name) {
-    return <div className="text-red-500">Error loading dashboard.</div>;
+    return <WorkspaceState />;
   }
 
   return (
@@ -86,35 +87,12 @@ export default function FarmerHome() {
         </div>
       )}
 
-      {/* 1. Header Section */}
-      <section className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-2">
-        <div className="flex-1">
-          <div className="text-[10px] font-bold tracking-widest text-[var(--color-text-muted)] uppercase mb-2">
-            YOUR FARM
-          </div>
-          <div className="flex flex-row items-center justify-between mb-2 w-full gap-4">
-            <h1 className="text-4xl font-display text-[var(--color-primary-dark)] flex items-center gap-2">
-              Namaste, Ankita <span className="text-3xl">🙏</span>
-            </h1>
-            <div className="shrink-0 flex items-center justify-end">
-              <Button 
-                variant="primary" 
-                className="gap-2 justify-center font-semibold text-sm h-10 px-4"
-                style={{ width: 'auto' }}
-                onClick={() => setIsBookVetOpen(true)}
-              >
-                <Plus size={18} /> Book a Vet
-              </Button>
-            </div>
-          </div>
-          <p className="text-sm text-[var(--color-text-muted)]">
-            Here&apos;s your farm at a glance.
-          </p>
-        </div>
-      </section>
+      <WorkspaceWelcome eyebrow="YOUR FARM, CONNECTED" title="Your farm, in focus." description="A clear view of your herd, the care they need and what comes next.">
+        <Button className="gap-2 w-auto" onClick={() => setIsBookVetOpen(true)}><Plus size={17} /> Book a Vet</Button>
+      </WorkspaceWelcome>
 
       {/* 2. Farm Summary Card */}
-      <Card className="flex flex-col gap-6">
+      <Card className="portal-summary flex flex-col gap-6">
         <div className="flex items-start justify-between">
           <div>
             <div className="text-[10px] font-bold tracking-widest text-[var(--color-text-muted)] uppercase mb-1">

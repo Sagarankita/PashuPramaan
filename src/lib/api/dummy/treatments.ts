@@ -64,7 +64,7 @@ export const getTreatments = async () => {
     cache: "no-store"
   });
   if (!res.ok) {
-    // some fallback just in case or throw
+    throw new Error("Unable to load treatments. Please sign in and try again.");
   }
   return await res.json() as any;
 };
@@ -97,7 +97,7 @@ export const getPrescriptionOptions = async (): Promise<PrescriptionOption[]> =>
     cache: "no-store"
   });
   if (!res.ok) {
-    // some fallback just in case or throw
+    throw new Error("Unable to load prescriptions. Please sign in and try again.");
   }
   return await res.json() as any;
 };

@@ -11,6 +11,7 @@ import { TreatmentList } from "@/components/farmer/TreatmentList";
 import { RecordTreatmentModal } from "@/components/farmer/RecordTreatmentModal";
 import { TreatmentDetailPanel } from "@/components/farmer/TreatmentDetailPanel";
 import { Button } from "@/components/ui/Button";
+import { WorkspaceState } from "@/components/layout/PortalShell";
 
 export default function TreatmentsPage() {
   const [searchQuery, setSearchQuery] = React.useState("");
@@ -25,17 +26,17 @@ export default function TreatmentsPage() {
   const [localTreatments, setLocalTreatments] = React.useState<TreatmentItem[] | null>(null);
 
   // Queries
-  const { data: treatmentsData, isLoading: isLoadingTreatments } = useQuery({
+  const { data: treatmentsData, isLoading: isLoadingTreatments, isError: treatmentsError, refetch } = useQuery({
     queryKey: ["treatments"],
     queryFn: getTreatments,
   });
 
-  const { data: farmData } = useQuery({
+  const { data: farmData, isError: farmError, refetch: refetchFarm } = useQuery({
     queryKey: ["farm-detail"],
     queryFn: getFarmDetail,
   });
 
-  const { data: prescriptions } = useQuery({
+  const { data: prescriptions, isError: prescriptionsError, refetch: refetchPrescriptions } = useQuery({
     queryKey: ["prescriptions"],
     queryFn: getPrescriptionOptions,
   });
@@ -51,8 +52,11 @@ export default function TreatmentsPage() {
     }
   });
   
+  if (treatmentsError || prescriptionsError || farmError) {
+    return <WorkspaceState onRetry={() => { void refetch(); void refetchPrescriptions(); void refetchFarm(); }} />;
+  }
   if (isLoadingTreatments || !treatmentsData || !farmData || !prescriptions) {
-    return <div className="flex h-64 items-center justify-center text-[var(--color-text-muted)]">Loading treatments...</div>;
+    return <WorkspaceState loading />;
   }
 
   const handleRecordTreatment = (data: any) => {

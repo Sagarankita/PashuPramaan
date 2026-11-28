@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { TriangleAlert, FileText, Plus } from "lucide-react";
+import { WorkspaceWelcome, WorkspaceState } from "@/components/layout/PortalShell";
 import { Button } from "@/components/ui/Button";
 
 import { getVetDashboard } from "@/lib/api/dummy/vet-dashboard";
@@ -24,34 +25,25 @@ export default function VetHome() {
     setSelectedActionText(actionText);
   };
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["vet-dashboard"],
     queryFn: getVetDashboard,
   });
 
   if (isLoading) {
-    return <div className="flex h-64 items-center justify-center text-[var(--color-text-muted)]">Loading dashboard...</div>;
+    return <WorkspaceState loading />;
   }
 
   if (isError || !data) {
-    return <div className="text-red-500">Error loading dashboard.</div>;
+    return <WorkspaceState onRetry={() => void refetch()} />;
   }
 
   return (
     <div className="flex flex-col gap-2">
-      {/* 1. Header Section */}
-      <section className="mb-6">
-        <div className="text-[10px] font-bold tracking-widest text-[var(--color-text-muted)] uppercase mb-2">
-          YOUR DESK
-        </div>
-        <h1 className="text-4xl font-display font-normal text-[var(--color-text)] mb-2">
-          Namaste 🙏, {data.vet.name}
-        </h1>
-        <p className="text-sm text-[var(--color-text-muted)]">
-          Your prescription desk at a glance.
-        </p>
-      </section>
-
+      <WorkspaceWelcome eyebrow="YOUR CLINICAL DESK" title="Care that stays connected." description={`Welcome, ${data.vet.name}. Review the cases, prescriptions and follow-ups that need your expertise.`}>
+        <Link href="/vet/prescriptions" className="workspace-action-link"><FileText size={17} /> Prescriptions</Link>
+      </WorkspaceWelcome>
+      <div className="h-4" />
       {/* 2. Workload Summary Card */}
       <WorkloadSummary workload={data.workload} />
 

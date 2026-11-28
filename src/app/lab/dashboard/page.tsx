@@ -3,6 +3,7 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchLabDashboard, LabSummaryCard } from "@/lib/api/dummy/lab-dashboard";
+import { WorkspaceWelcome, WorkspaceState } from "@/components/layout/PortalShell";
 import { Card } from "@/components/ui/Card";
 import { Badge, BadgeVariant } from "@/components/ui/Badge";
 import Link from "next/link";
@@ -28,7 +29,7 @@ function SummaryGrid({ cards }: { cards: LabSummaryCard[] }) {
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
       {cards.map((card) => {
         const inner = (
-          <Card className="h-full p-4 md:p-5 hover:border-[var(--color-primary)]/40 transition-colors">
+          <Card className="portal-stat ui-card-interactive h-full p-4 md:p-5 hover:border-[var(--color-primary)]/40 transition-colors">
             <div className="flex items-start justify-between mb-3">
               <span className="font-display text-3xl font-bold text-[var(--color-text)] leading-none">
                 {card.value}
@@ -51,45 +52,17 @@ function SummaryGrid({ cards }: { cards: LabSummaryCard[] }) {
 }
 
 export default function LabDashboardPage() {
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["lab-dashboard"],
     queryFn: fetchLabDashboard,
   });
 
-  if (isLoading) {
-    return (
-      <div className="p-4 md:p-8 space-y-6 animate-pulse">
-        <div className="h-20 bg-gray-200 rounded-2xl w-full max-w-md"></div>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {[1, 2, 3, 4].map((i) => <div key={i} className="h-28 bg-gray-200 rounded-2xl" />)}
-        </div>
-      </div>
-    );
-  }
-
-  if (isError || !data) {
-    return (
-      <div className="px-4 md:px-8 py-10">
-        <p className="text-red-500">Could not load the laboratory dashboard. Confirm the API is running.</p>
-      </div>
-    );
-  }
-
-  const greeting = data.greeting;
-  const headline = greeting
-    ? `${greeting.hello}, ${greeting.name} · ${greeting.date}`
-    : "Laboratory operations";
+  if (isLoading) return <WorkspaceState loading />;
+  if (isError || !data) return <WorkspaceState onRetry={() => void refetch()} />;
 
   return (
-    <div className="px-4 md:px-8 pb-10">
-      <div className="mb-6 md:mb-8 mt-2">
-        <p className="text-sm text-[var(--color-text-muted)] font-medium mb-1">{headline}</p>
-        <h1 className="font-display text-3xl font-bold text-[var(--color-text)]">
-          Laboratory Dashboard
-        </h1>
-        <p className="text-sm text-[var(--color-text-muted)] mt-2">Monitor samples and verify livestock dispatches.</p>
-      </div>
-
+    <div className="pb-10">
+      <div className="mb-8"><WorkspaceWelcome eyebrow="LABORATORY OPERATIONS" title="Evidence. Clarity. Confidence." description="Follow incoming samples, review results and keep every verification connected to its dispatch." /></div>
       <div className="mb-6">
         <SummaryGrid cards={data.summary || []} />
       </div>
@@ -102,7 +75,7 @@ export default function LabDashboardPage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
             {(data.outcomes || []).map((card) => {
               const inner = (
-                <Card className="h-full p-4 md:p-5 hover:border-[var(--color-primary)]/40 transition-colors">
+                <Card className="portal-stat ui-card-interactive h-full p-4 md:p-5 hover:border-[var(--color-primary)]/40 transition-colors">
                   <div className="flex items-start justify-between mb-2">
                     <span className="font-display text-2xl font-bold text-[var(--color-text)] leading-none">
                       {card.value}

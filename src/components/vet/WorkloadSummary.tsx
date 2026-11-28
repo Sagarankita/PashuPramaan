@@ -14,7 +14,7 @@ interface WorkloadSummaryProps {
 
 export function WorkloadSummary({ workload }: WorkloadSummaryProps) {
   return (
-    <Card className="flex flex-col p-5 md:p-6 mb-6">
+    <Card className="portal-summary flex flex-col p-5 md:p-6 mb-6">
       <div className="flex items-center justify-between mb-4">
         <div className="text-[10px] font-bold tracking-widest text-[var(--color-text-muted)] uppercase">
           YOUR WORKLOAD

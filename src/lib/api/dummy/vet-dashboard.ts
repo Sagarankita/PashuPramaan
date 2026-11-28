@@ -1,13 +1,5 @@
 import { API_BASE } from "@/lib/api/base-url";
 import { getToken } from "./auth-utils";
-import { store } from "@/lib/seed/store";
-import {
-  needsAction,
-  prescriptionAwareBadges,
-  prescriptionDashboardBadges,
-  prescriptionStatusBadge,
-  requiresStewardshipNotice,
-} from "@/lib/seed/project";
 
 export const getVetDashboard = async () => {
   const token = getToken();
@@ -16,7 +8,11 @@ export const getVetDashboard = async () => {
     headers: { "Authorization": `Bearer ${token}` }
   });
   if (!res.ok) {
-    // some fallback just in case or throw
+    throw new Error("Unable to load the veterinary workspace. Please sign in and try again.");
   }
-  return await res.json() as any;
+  const data = await res.json();
+  if (!data?.vet?.name || !data?.workload) {
+    throw new Error("The veterinary dashboard response is incomplete.");
+  }
+  return data;
 };

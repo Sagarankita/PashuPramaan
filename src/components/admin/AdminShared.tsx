@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useRef } from "react"
+import { WorkspaceWelcome } from "@/components/layout/PortalShell"
 import { useRouter } from "next/navigation"
 import { IndiaChoroplethMap } from "@/components/admin/IndiaChoroplethMap"
 import { StateDistrictMap } from "@/components/admin/StateDistrictMap"
@@ -122,20 +123,20 @@ export function NavBar({ activeTab, onTabChange }: { activeTab: TabId; onTabChan
 }
 
 export function SL({ children }: { children: React.ReactNode }) {
-  return <p style={{ fontSize:11, fontWeight:600, color:"#9CA3AF", letterSpacing:"0.07em", textTransform:"uppercase", marginBottom:4 }}>{children}</p>
+  return <p style={{ fontSize:11, fontWeight:600, color:"#718069", letterSpacing:"0.07em", textTransform:"uppercase", marginBottom:4 }}>{children}</p>
 }
 
 export function Card({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) {
-  return <div style={{ background:"#fff", borderRadius:10, border:"1px solid #E8E4DC", ...style }}>{children}</div>
+  return <div className="ui-card" style={{ background:"#fff", borderRadius:16, border:"1px solid #dfe6d8", ...style }}>{children}</div>
 }
 
 export interface AttentionCardProps { title:string; sub:string; level:"HIGH"|"MEDIUM"|"LOW"|"INFO"; link:string; icon:string; onClick?: () => void }
 export function AttentionCard({ title, sub, level, link, icon, onClick }: AttentionCardProps) {
   const a = { HIGH:{border:"#EF4444",badge:"#FEE2E2",bt:"#B91C1C"}, MEDIUM:{border:"#F97316",badge:"#FFEDD5",bt:"#C2410C"}, LOW:{border:"#F59E0B",badge:"#FEF3C7",bt:"#92400E"}, INFO:{border:"#6B7280",badge:"#F3F4F6",bt:"#374151"} }[level]
   return (
-    <div 
+    <div className="ui-card ui-card-interactive"
       onClick={onClick}
-      style={{ background:"#fff", borderRadius:8, border:"1px solid #E8E4DC", borderLeft:`4px solid ${a.border}`, padding:"14px 16px", display:"flex", flexDirection:"column", gap:8, cursor: onClick ? "pointer" : "default" }}
+      style={{ background:"#fff", borderRadius:13, border:"1px solid #dfe6d8", borderLeft:`4px solid ${a.border}`, padding:"14px 16px", display:"flex", flexDirection:"column", gap:8, cursor: onClick ? "pointer" : "default" }}
     >
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
         <div style={{ display:"flex", alignItems:"flex-start", gap:10 }}>
@@ -340,12 +341,8 @@ export function OverviewTab({ onNavigate }: { onNavigate?: (tab: TabId, filters?
   const [hoverId, setHoverId] = useState<string|null>(null)
 
   return (
-    <div style={{ maxWidth:1200, margin:"0 auto", padding:"32px 24px 48px" }}>
-      <div style={{ marginBottom:24 }}>
-        <SL>Researcher Overview</SL>
-        <h1 style={{ fontSize:28, fontWeight:700, color:"#111827", lineHeight:1.2, margin:"4px 0 6px" }}>AMU & Regional Overview</h1>
-        <p style={{ fontSize:14, color:"#6B7280" }}>Monitor antimicrobial usage, emerging anomalies, and regional demand.</p>
-      </div>
+    <div className="admin-overview" style={{ maxWidth:1200, margin:"0 auto", padding:"0 0 24px" }}>
+      <div style={{ marginBottom:28 }}><WorkspaceWelcome eyebrow="RESEARCH & OVERSIGHT" title="The bigger picture, connected." description="Explore antimicrobial use, emerging anomalies and regional demand across the livestock ecosystem." /></div>
 
       <Card style={{ padding:"20px 24px", marginBottom:24 }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:16 }}>
@@ -355,10 +352,10 @@ export function OverviewTab({ onNavigate }: { onNavigate?: (tab: TabId, filters?
             <span style={{ fontSize:11, fontWeight:600, color:"#92400E" }}>MODERATE ALERT</span>
           </div>
         </div>
-        <div style={{ display:"flex", alignItems:"center", flexWrap:"wrap" }}>
+        <div className="admin-metrics" style={{ display:"flex", alignItems:"center", flexWrap:"wrap" }}>
           {[{value:"69,420",label:"Total AMU",color:"#111827"},{value:"↑ 18%",label:"vs previous period",color:"#C2410C"},{value:"17",label:"Active anomalies",color:"#111827"},{value:"5",label:"Unexplained",color:"#B91C1C"}].map(({value,label,color},i) => (
             <React.Fragment key={i}>
-              {i > 0 && <div style={{ width:1, background:"#E8E4DC", height:36, margin:"0 24px" }}/>}
+              {i > 0 && <div aria-hidden="true" style={{ width:1, background:"#dfe6d8", height:40, margin:"0 8px" }}/>}
               <div><p style={{ fontSize:26, fontWeight:700, color, lineHeight:1.1 }}>{value}</p><p style={{ fontSize:12, color:"#6B7280", marginTop:2 }}>{label}</p></div>
             </React.Fragment>
           ))}
