@@ -88,7 +88,9 @@ function normalizeMedicineStock(
   });
 }
 
-export const getFarmerDashboard = async () => {
+export type FarmerDashboardData = ReturnType<typeof buildFromSeed>;
+
+export const getFarmerDashboard = async (): Promise<FarmerDashboardData> => {
   const token = getToken();
   // Without a real login token, use the canonical seed (tests + unauthenticated browse).
   // With a token, prefer the API; fall back to seed if auth/shape fails so the page never crashes.

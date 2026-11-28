@@ -16,6 +16,7 @@ export interface PrescriptionsData {
     farm: string;
     animal_flock: string;
     diagnosis: string;
+    status: "SIGN_REQUIRED" | "UNSIGNED_EMERGENCY" | "SIGNED" | "COUNTERSIGNED" | "VOIDED" | "UNKNOWN";
     status_badges: Array<{ text: string; variant: string; dot?: boolean }>;
     aware_badges: Array<{ text: string; variant: string; dot?: boolean }>;
     date_label: string;
@@ -33,7 +34,7 @@ export const getPrescriptionsList = async (): Promise<PrescriptionsData> => {
   if (!res.ok) {
     // some fallback just in case or throw
   }
-  return await res.json() as any;
+  return await res.json() as PrescriptionsData;
 };
 
 export const createPrescription = async (payload: any) => {

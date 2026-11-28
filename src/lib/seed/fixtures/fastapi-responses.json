@@ -1,0 +1,1372 @@
+{
+  "/api/farmer/animals": {
+    "summary": {
+      "all_count": 11,
+      "under_treatment_count": 1
+    },
+    "items": [
+      {
+        "id": "MP-104",
+        "species": "Buffalo",
+        "type": "Dairy",
+        "breed": "Gir",
+        "status": "under_treatment"
+      },
+      {
+        "id": "MP-105",
+        "species": "Cow",
+        "type": "Dairy",
+        "breed": "Sahiwal",
+        "status": "healthy"
+      },
+      {
+        "id": "MP-106",
+        "species": "Buffalo",
+        "type": "Dairy",
+        "breed": "Murrah",
+        "status": "healthy"
+      },
+      {
+        "id": "MP-107",
+        "species": "Buffalo",
+        "type": "Dairy",
+        "breed": "Murrah",
+        "status": "healthy"
+      },
+      {
+        "id": "MP-108",
+        "species": "Goat",
+        "type": "Dairy",
+        "breed": "Jamunapari",
+        "status": "healthy"
+      },
+      {
+        "id": "MP-109",
+        "species": "Buffalo",
+        "type": "Dairy",
+        "breed": "Murrah",
+        "status": "healthy"
+      },
+      {
+        "id": "MP-110",
+        "species": "Cow",
+        "type": "Dairy",
+        "breed": "Gir",
+        "status": "healthy"
+      },
+      {
+        "id": "MP-111",
+        "species": "Goat",
+        "type": "Dairy",
+        "breed": "Beetal",
+        "status": "healthy"
+      },
+      {
+        "id": "MP-112",
+        "species": "Buffalo",
+        "type": "Dairy",
+        "breed": "Murrah",
+        "status": "waiting"
+      },
+      {
+        "id": "MP-118",
+        "species": "Cow",
+        "type": "Dairy",
+        "breed": "Gir",
+        "status": "waiting"
+      },
+      {
+        "id": "MP-088",
+        "species": "Buffalo",
+        "type": "Dairy",
+        "breed": "Murrah",
+        "status": "waiting"
+      }
+    ]
+  },
+  "/api/farmer/dashboard": {
+    "farm": {
+      "name": "Shree Krishna Dairy",
+      "status": "GOOD",
+      "animal_count": 11,
+      "clear_count": 7,
+      "under_treatment_count": 1,
+      "waiting_count": 3
+    },
+    "attention_items": [
+      {
+        "id": "attn-stock-1",
+        "priority": "MEDIUM",
+        "title": "Oxytetracycline",
+        "subtitle": "Stock running low",
+        "detail": "Reorder recommended",
+        "type": "medicine"
+      }
+    ],
+    "quick_actions": [
+      {
+        "id": "record_treatment",
+        "label": "Record Treatment",
+        "action": "record_treatment"
+      },
+      {
+        "id": "health_event",
+        "label": "Health Event",
+        "action": "health_event"
+      },
+      {
+        "id": "start_dispatch",
+        "label": "Start Dispatch",
+        "action": "start_dispatch"
+      }
+    ],
+    "medicine_stock": [
+      {
+        "name": "Oxytetracycline",
+        "quantity_label": "17 vials",
+        "status": {
+          "text": "Restock recommended",
+          "variant": "red"
+        }
+      },
+      {
+        "name": "Ivermectin",
+        "quantity_label": "32 doses",
+        "status": {
+          "text": "Good",
+          "variant": "green"
+        }
+      },
+      {
+        "name": "Vitamin B Complex",
+        "quantity_label": "60 doses",
+        "status": {
+          "text": "Good",
+          "variant": "green"
+        }
+      },
+      {
+        "name": "Amoxicillin",
+        "quantity_label": "8 vials",
+        "status": {
+          "text": "Monitor",
+          "variant": "amber"
+        }
+      }
+    ]
+  },
+  "/api/farmer/treatments": {
+    "summary": {
+      "active_treatments": 2,
+      "withdrawal_ongoing": 0,
+      "awaiting_vet_unsigned": 2,
+      "completed": 3
+    },
+    "items": [
+      {
+        "id": "trt-5",
+        "animal_flock": "MP-108",
+        "species": "Goat",
+        "drug_name": "Ivermectin",
+        "route_dosage": "Pour-on \u00b7 500 mcg/kg",
+        "administered_time": "Administered 5 days ago",
+        "status": "Completed",
+        "badges": [
+          {
+            "text": "Vet Signed",
+            "variant": "vet_signed"
+          }
+        ],
+        "withdrawal": null
+      },
+      {
+        "id": "trt-4",
+        "animal_flock": "MP-109",
+        "species": "Buffalo",
+        "drug_name": "Vitamin B12",
+        "route_dosage": "Injection \u00b7 5 mL",
+        "administered_time": "Administered Today, 09:00 AM",
+        "status": "Unsigned",
+        "badges": [],
+        "withdrawal": null
+      },
+      {
+        "id": "trt-3",
+        "animal_flock": "MP-106",
+        "species": "Buffalo",
+        "drug_name": "Amoxicillin",
+        "route_dosage": "Injection \u00b7 7 mg/kg",
+        "administered_time": "Administered Yesterday, 14:00",
+        "status": "Active",
+        "badges": [
+          {
+            "text": "Vet Signed",
+            "variant": "vet_signed"
+          }
+        ],
+        "withdrawal": null
+      },
+      {
+        "id": "trt-2",
+        "animal_flock": "Flock P-01",
+        "species": "Poultry",
+        "drug_name": "Oxytetracycline",
+        "route_dosage": "Drinking water \u00b7 200 mg/L",
+        "administered_time": "Administered 2 days ago",
+        "status": "Unsigned",
+        "badges": [
+          {
+            "text": "Unsigned Emergency",
+            "variant": "unsigned_emergency"
+          }
+        ],
+        "withdrawal": null
+      },
+      {
+        "id": "trt-1",
+        "animal_flock": "MP-104",
+        "species": "Buffalo",
+        "drug_name": "Oxytetracycline",
+        "route_dosage": "Injection \u00b7 10 mg/kg",
+        "administered_time": "Administered Today, 08:15 AM",
+        "status": "Completed",
+        "badges": [
+          {
+            "text": "Vet Signed",
+            "variant": "vet_signed"
+          }
+        ],
+        "withdrawal": null
+      }
+    ]
+  },
+  "/api/farmer/treatments/trt-2": {
+    "id": "trt-2",
+    "animal_id": "Flock P-01",
+    "species": "Poultry",
+    "status_badges": [
+      {
+        "text": "COMPLETED",
+        "variant": "green"
+      }
+    ],
+    "medicine": "Oxytetracycline",
+    "route": "Drinking water",
+    "dose": "200 mg/L",
+    "administered_at": "Administered 2 days ago",
+    "reason": "Gumboro-associated secondary infection",
+    "withdrawal": null,
+    "timeline": [
+      {
+        "label": "Treatment Started",
+        "status": "complete"
+      },
+      {
+        "label": "Withdrawal Period",
+        "status": "complete"
+      },
+      {
+        "label": "Cleared for Dispatch",
+        "status": "complete"
+      }
+    ]
+  },
+  "/api/farmer/dispatch": {
+    "summary": {
+      "active_dispatches": 0,
+      "ready_to_dispatch": 0,
+      "under_withdrawal": 0,
+      "blocked": 0,
+      "lab_pending": 0
+    },
+    "items": []
+  },
+  "/api/farmer/dispatch/DSP-024": {
+    "id": "DSP-024",
+    "product": "Milk",
+    "animal_flock": "MP-104",
+    "date": "Today",
+    "destination": "Anand Dairy Co-op",
+    "quantity": "250 L",
+    "status": "withdrawal",
+    "statusColor": "amber",
+    "qr_data": "https://pashupramaan.gov.in/verify/DSP-024",
+    "passport_id": "PP-DSP-024",
+    "mrlMeasuredPpm": null,
+    "mrlPermittedPpm": null,
+    "timeline": []
+  },
+  "/api/vet/prescriptions": {
+    "summary": {
+      "all_count": 9,
+      "awaiting_signature_count": 2,
+      "unsigned_emergency_count": 1,
+      "signed_count": 5,
+      "voided_count": 1
+    },
+    "items": [
+      {
+        "rx_id": "Rx-183",
+        "farm": "Shree Krishna Dairy",
+        "animal_flock": "MP-088",
+        "diagnosis": "Respiratory infection",
+        "status": "VOIDED",
+        "status_badges": [
+          {
+            "text": "VOIDED",
+            "variant": "voided"
+          }
+        ],
+        "aware_badges": [
+          {
+            "text": "RESERVE",
+            "variant": "reserve"
+          }
+        ],
+        "date_label": "10 Aug",
+        "action_text": "View",
+        "action_target": "read_only"
+      },
+      {
+        "rx_id": "Rx-189",
+        "farm": "Shanti Dairy",
+        "animal_flock": "MP-097",
+        "diagnosis": "Foot rot",
+        "status": "SIGNED",
+        "status_badges": [
+          {
+            "text": "SIGNED",
+            "variant": "green"
+          }
+        ],
+        "aware_badges": [
+          {
+            "text": "ACCESS",
+            "variant": "green"
+          }
+        ],
+        "date_label": "12 Aug",
+        "action_text": "View",
+        "action_target": "read_only"
+      },
+      {
+        "rx_id": "Rx-194",
+        "farm": "Meena Poultry",
+        "animal_flock": "Flock P-02",
+        "diagnosis": "Colibacillosis",
+        "status": "SIGNED",
+        "status_badges": [
+          {
+            "text": "SIGNED",
+            "variant": "green"
+          }
+        ],
+        "aware_badges": [
+          {
+            "text": "WATCH",
+            "variant": "amber"
+          }
+        ],
+        "date_label": "15 Aug",
+        "action_text": "View",
+        "action_target": "read_only"
+      },
+      {
+        "rx_id": "Rx-195",
+        "farm": "Shree Krishna Dairy",
+        "animal_flock": "MP-108",
+        "diagnosis": "Parasite control",
+        "status": "SIGNED",
+        "status_badges": [
+          {
+            "text": "SIGNED",
+            "variant": "green"
+          }
+        ],
+        "aware_badges": [
+          {
+            "text": "ACCESS",
+            "variant": "green"
+          }
+        ],
+        "date_label": "18 Aug",
+        "action_text": "View",
+        "action_target": "read_only"
+      },
+      {
+        "rx_id": "Rx-198",
+        "farm": "Shree Krishna Dairy",
+        "animal_flock": "MP-112",
+        "diagnosis": "Mastitis",
+        "status": "SIGNED",
+        "status_badges": [
+          {
+            "text": "SIGNED",
+            "variant": "green"
+          }
+        ],
+        "aware_badges": [
+          {
+            "text": "ACCESS",
+            "variant": "green"
+          }
+        ],
+        "date_label": "17 Aug",
+        "action_text": "View",
+        "action_target": "read_only"
+      },
+      {
+        "rx_id": "Rx-201",
+        "farm": "Shanti Dairy",
+        "animal_flock": "MP-101",
+        "diagnosis": "Clinical mastitis",
+        "status": "SIGNED",
+        "status_badges": [
+          {
+            "text": "SIGNED",
+            "variant": "green"
+          }
+        ],
+        "aware_badges": [
+          {
+            "text": "ACCESS",
+            "variant": "green"
+          }
+        ],
+        "date_label": "Yesterday",
+        "action_text": "View",
+        "action_target": "read_only"
+      },
+      {
+        "rx_id": "Rx-205",
+        "farm": "Shree Krishna Dairy",
+        "animal_flock": "MP-118",
+        "diagnosis": "Clinical mastitis",
+        "status": "SIGN_REQUIRED",
+        "status_badges": [
+          {
+            "text": "SIGN REQUIRED",
+            "variant": "orange"
+          }
+        ],
+        "aware_badges": [
+          {
+            "text": "WATCH",
+            "variant": "amber"
+          }
+        ],
+        "date_label": "Yesterday",
+        "action_text": "Review & Sign",
+        "action_target": "sign_flow"
+      },
+      {
+        "rx_id": "Rx-207",
+        "farm": "Meena Poultry",
+        "animal_flock": "Flock P-01",
+        "diagnosis": "Gumboro (IBD)",
+        "status": "UNSIGNED_EMERGENCY",
+        "status_badges": [
+          {
+            "text": "UNSIGNED EMERGENCY",
+            "variant": "red"
+          }
+        ],
+        "aware_badges": [],
+        "date_label": "09:18",
+        "action_text": "Review & Countersign",
+        "action_target": "countersign_flow"
+      },
+      {
+        "rx_id": "Rx-208",
+        "farm": "Shree Krishna Dairy",
+        "animal_flock": "MP-104",
+        "diagnosis": "Clinical mastitis",
+        "status": "SIGN_REQUIRED",
+        "status_badges": [
+          {
+            "text": "SIGN REQUIRED",
+            "variant": "orange"
+          }
+        ],
+        "aware_badges": [
+          {
+            "text": "ACCESS",
+            "variant": "green"
+          }
+        ],
+        "date_label": "10:42",
+        "action_text": "Review & Sign",
+        "action_target": "sign_flow"
+      }
+    ]
+  },
+  "/api/vet/dashboard": {
+    "vet": {
+      "name": "Ramesh"
+    },
+    "workload": {
+      "awaiting_signature": 2,
+      "unsigned_emergency": 1,
+      "follow_up": 1,
+      "stewardship_review": 1,
+      "status": "action_needed"
+    },
+    "alerts": [
+      {
+        "id": "Rx-207",
+        "farm": "Meena Poultry",
+        "animal_flock": "Flock P-01",
+        "drug": "Oxytetracycline",
+        "administered_at": "09:18",
+        "badge": "UNSIGNED EMERGENCY"
+      }
+    ],
+    "attention_items": [
+      {
+        "id": "Rx-208",
+        "type": "prescription",
+        "priority_color": "orange",
+        "label": "Prescription awaiting signature",
+        "link_text": "Review & Sign \u2192",
+        "title": "Shree Krishna Dairy \u00b7 MP-104",
+        "diagnosis": "Clinical mastitis",
+        "detail": "Oxytetracycline \u00b7 administered 10:42",
+        "badges": [
+          {
+            "text": "SIGN REQUIRED",
+            "variant": "orange"
+          },
+          {
+            "text": "ACCESS",
+            "variant": "green"
+          }
+        ]
+      },
+      {
+        "id": "Rx-207",
+        "type": "emergency",
+        "priority_color": "red",
+        "label": "Unsigned emergency",
+        "link_text": "Review & Countersign \u2192",
+        "title": "Meena Poultry \u00b7 Flock P-01",
+        "diagnosis": "Gumboro (IBD)",
+        "detail": "Oxytetracycline \u00b7 administered 09:18",
+        "badges": [
+          {
+            "text": "UNSIGNED EMERGENCY",
+            "variant": "red"
+          }
+        ]
+      },
+      {
+        "id": "Rx-205",
+        "type": "prescription",
+        "priority_color": "orange",
+        "label": "Prescription awaiting signature",
+        "link_text": "Review & Sign \u2192",
+        "title": "Shree Krishna Dairy \u00b7 MP-118",
+        "diagnosis": "Clinical mastitis",
+        "detail": "Enrofloxacin \u00b7 administered Yesterday",
+        "badges": [
+          {
+            "text": "SIGN REQUIRED",
+            "variant": "orange"
+          },
+          {
+            "text": "WATCH",
+            "variant": "amber"
+          }
+        ]
+      }
+    ],
+    "insights": [
+      {
+        "id": "insight-1",
+        "type": "treatment_efficacy",
+        "case_title": "Clinical mastitis (Amoxicillin)",
+        "similar_case_count": "14",
+        "recovery_pct": "85",
+        "recovery_label": "High efficacy locally",
+        "disclaimer": "Based on 30-day regional data"
+      }
+    ],
+    "recent_activity": [
+      {
+        "time": "10 Aug",
+        "title": "Rx-183 \u00b7 MP-088",
+        "description": "Prescription created/updated"
+      },
+      {
+        "time": "12 Aug",
+        "title": "Rx-189 \u00b7 MP-097",
+        "description": "Prescription created/updated"
+      },
+      {
+        "time": "15 Aug",
+        "title": "Rx-194 \u00b7 Flock P-02",
+        "description": "Prescription created/updated"
+      }
+    ],
+    "recent_outcomes": [
+      {
+        "animal_flock": "Flock P-01 (Meena Poultry)",
+        "diagnosis": "Gumboro (IBD)",
+        "detail": "Oxytetracycline course",
+        "outcome_badge": {
+          "text": "Under Treatment",
+          "variant": "patient_under_treatment"
+        }
+      },
+      {
+        "animal_flock": "MP-097 (Shanti Dairy)",
+        "diagnosis": "Clinical evaluation",
+        "detail": "Oxytetracycline course",
+        "outcome_badge": {
+          "text": "Recovered",
+          "variant": "green"
+        }
+      },
+      {
+        "animal_flock": "MP-088 (Shree Krishna Dairy)",
+        "diagnosis": "Clinical evaluation",
+        "detail": "Colistin course",
+        "outcome_badge": {
+          "text": "No Change",
+          "variant": "amber"
+        }
+      },
+      {
+        "animal_flock": "MP-118 (Shree Krishna Dairy)",
+        "diagnosis": "Clinical mastitis",
+        "detail": "Enrofloxacin course",
+        "outcome_badge": {
+          "text": "Improved",
+          "variant": "green"
+        }
+      },
+      {
+        "animal_flock": "MP-112 (Shree Krishna Dairy)",
+        "diagnosis": "Clinical evaluation",
+        "detail": "Amoxicillin course",
+        "outcome_badge": {
+          "text": "Improved",
+          "variant": "green"
+        }
+      }
+    ]
+  },
+  "/api/vet/prescriptions/Rx-205/for-signing": {
+    "id": "Rx-205",
+    "label": "Prescription awaiting signature",
+    "title": "Shree Krishna Dairy \u00b7 MP-118",
+    "animal": "MP-118",
+    "farm_name": "Shree Krishna Dairy",
+    "status_badges": [
+      {
+        "text": "SIGN REQUIRED",
+        "variant": "orange"
+      },
+      {
+        "text": "WATCH",
+        "variant": "amber"
+      }
+    ],
+    "health_event": {
+      "name": "Clinical mastitis",
+      "onset": "2026-08-18"
+    },
+    "prescription": {
+      "drug": "Enrofloxacin",
+      "route": "Intramuscular",
+      "dose": "5 mg/kg",
+      "frequency": "Once daily",
+      "duration": "5 days",
+      "reason": "Non-responsive to first-line treatment"
+    },
+    "stewardship": {
+      "aware_badge": {
+        "text": "WATCH",
+        "variant": "amber"
+      },
+      "guidance": [
+        "CIA drugs require clinical justification for use.",
+        "AWaRe Watch drugs should be reserved for specific cases where first-line options are insufficient.",
+        "Your signature confirms this prescription is clinically justified."
+      ]
+    },
+    "treatment_history": {
+      "previous_episode": "Mild mastitis (3 mos ago)",
+      "outcome_badge": {
+        "text": "RECOVERED",
+        "variant": "green"
+      },
+      "completed_date": "May 2026"
+    },
+    "rx_id": "Rx-205",
+    "farm": "Shree Krishna Dairy",
+    "previous_treatment": {
+      "drug": "Amoxicillin",
+      "duration": "3 days",
+      "outcome_badge": {
+        "text": "RECOVERED",
+        "variant": "recovered"
+      }
+    },
+    "requires_stewardship_notice": true
+  },
+  "/api/vet/prescriptions/Rx-208/for-signing": {
+    "id": "Rx-208",
+    "label": "Prescription awaiting signature",
+    "title": "Shree Krishna Dairy \u00b7 MP-104",
+    "animal": "MP-104",
+    "farm_name": "Shree Krishna Dairy",
+    "status_badges": [
+      {
+        "text": "SIGN REQUIRED",
+        "variant": "orange"
+      },
+      {
+        "text": "ACCESS",
+        "variant": "green"
+      }
+    ],
+    "health_event": {
+      "name": "Clinical mastitis",
+      "onset": "2026-08-18"
+    },
+    "prescription": {
+      "drug": "Oxytetracycline",
+      "route": "Injection",
+      "dose": "10 mg/kg",
+      "frequency": "Once daily",
+      "duration": "5 days",
+      "reason": "Clinical mastitis \u2014 first-line therapy"
+    },
+    "stewardship": {
+      "aware_badge": {
+        "text": "ACCESS",
+        "variant": "green"
+      }
+    },
+    "treatment_history": {
+      "previous_episode": "Mild mastitis (3 mos ago)",
+      "outcome_badge": {
+        "text": "RECOVERED",
+        "variant": "green"
+      },
+      "completed_date": "May 2026"
+    },
+    "rx_id": "Rx-208",
+    "farm": "Shree Krishna Dairy",
+    "requires_stewardship_notice": false
+  },
+  "/api/vet/patients": {
+    "summary": {
+      "all_count": 19,
+      "under_treatment_count": 2,
+      "follow_up_due_count": 1,
+      "recovered_count": 1,
+      "needs_attention_count": 2
+    },
+    "items": [
+      {
+        "id": "MP-104",
+        "type": "Buffalo",
+        "farm": "Shree Krishna Dairy",
+        "status": {
+          "text": "Under Treatment",
+          "variant": "patient_under_treatment",
+          "dot": true
+        },
+        "care_status": "UNDER_TREATMENT",
+        "follow_up_due": false,
+        "last_follow_up": "N/A"
+      },
+      {
+        "id": "MP-105",
+        "type": "Cow",
+        "farm": "Shree Krishna Dairy",
+        "status": {
+          "text": "Healthy",
+          "variant": "neutral",
+          "dot": false
+        },
+        "care_status": "HEALTHY",
+        "follow_up_due": false,
+        "last_follow_up": "N/A"
+      },
+      {
+        "id": "MP-106",
+        "type": "Buffalo",
+        "farm": "Shree Krishna Dairy",
+        "status": {
+          "text": "Healthy",
+          "variant": "neutral",
+          "dot": false
+        },
+        "care_status": "HEALTHY",
+        "follow_up_due": false,
+        "last_follow_up": "N/A"
+      },
+      {
+        "id": "MP-107",
+        "type": "Buffalo",
+        "farm": "Shree Krishna Dairy",
+        "status": {
+          "text": "Healthy",
+          "variant": "neutral",
+          "dot": false
+        },
+        "care_status": "HEALTHY",
+        "follow_up_due": false,
+        "last_follow_up": "N/A"
+      },
+      {
+        "id": "MP-108",
+        "type": "Goat",
+        "farm": "Shree Krishna Dairy",
+        "status": {
+          "text": "Healthy",
+          "variant": "neutral",
+          "dot": false
+        },
+        "care_status": "HEALTHY",
+        "follow_up_due": false,
+        "last_follow_up": "N/A"
+      },
+      {
+        "id": "MP-109",
+        "type": "Buffalo",
+        "farm": "Shree Krishna Dairy",
+        "status": {
+          "text": "Healthy",
+          "variant": "neutral",
+          "dot": false
+        },
+        "care_status": "HEALTHY",
+        "follow_up_due": false,
+        "last_follow_up": "N/A"
+      },
+      {
+        "id": "MP-110",
+        "type": "Cow",
+        "farm": "Shree Krishna Dairy",
+        "status": {
+          "text": "Healthy",
+          "variant": "neutral",
+          "dot": false
+        },
+        "care_status": "HEALTHY",
+        "follow_up_due": false,
+        "last_follow_up": "N/A"
+      },
+      {
+        "id": "MP-111",
+        "type": "Goat",
+        "farm": "Shree Krishna Dairy",
+        "status": {
+          "text": "Healthy",
+          "variant": "neutral",
+          "dot": false
+        },
+        "care_status": "HEALTHY",
+        "follow_up_due": false,
+        "last_follow_up": "N/A"
+      },
+      {
+        "id": "MP-112",
+        "type": "Buffalo",
+        "farm": "Shree Krishna Dairy",
+        "status": {
+          "text": "Improved",
+          "variant": "green",
+          "dot": false
+        },
+        "care_status": "IMPROVED",
+        "follow_up_due": false,
+        "last_follow_up": "N/A"
+      },
+      {
+        "id": "MP-118",
+        "type": "Cow",
+        "farm": "Shree Krishna Dairy",
+        "status": {
+          "text": "Improved",
+          "variant": "green",
+          "dot": false
+        },
+        "care_status": "IMPROVED",
+        "follow_up_due": false,
+        "last_follow_up": "N/A"
+      },
+      {
+        "id": "MP-088",
+        "type": "Buffalo",
+        "farm": "Shree Krishna Dairy",
+        "status": {
+          "text": "No Change",
+          "variant": "amber",
+          "dot": false
+        },
+        "care_status": "NO_CHANGE",
+        "follow_up_due": false,
+        "last_follow_up": "N/A"
+      },
+      {
+        "id": "MP-101",
+        "type": "Cow",
+        "farm": "Shanti Dairy",
+        "status": {
+          "text": "Healthy",
+          "variant": "neutral",
+          "dot": false
+        },
+        "care_status": "HEALTHY",
+        "follow_up_due": false,
+        "last_follow_up": "N/A"
+      },
+      {
+        "id": "MP-097",
+        "type": "Cow",
+        "farm": "Shanti Dairy",
+        "status": {
+          "text": "Recovered",
+          "variant": "green",
+          "dot": false
+        },
+        "care_status": "RECOVERED",
+        "follow_up_due": false,
+        "last_follow_up": "N/A"
+      },
+      {
+        "id": "Flock P-01",
+        "type": "Poultry",
+        "farm": "Meena Poultry",
+        "status": {
+          "text": "Follow-up Due",
+          "variant": "amber",
+          "dot": true
+        },
+        "care_status": "UNDER_TREATMENT",
+        "follow_up_due": true,
+        "last_follow_up": "N/A"
+      },
+      {
+        "id": "Flock P-02",
+        "type": "Poultry",
+        "farm": "Meena Poultry",
+        "status": {
+          "text": "Healthy",
+          "variant": "neutral",
+          "dot": false
+        },
+        "care_status": "HEALTHY",
+        "follow_up_due": false,
+        "last_follow_up": "N/A"
+      },
+      {
+        "id": "Flock-07",
+        "type": "Poultry",
+        "farm": "Meena Poultry",
+        "status": {
+          "text": "Healthy",
+          "variant": "neutral",
+          "dot": false
+        },
+        "care_status": "HEALTHY",
+        "follow_up_due": false,
+        "last_follow_up": "N/A"
+      },
+      {
+        "id": "MP-087",
+        "type": "Cow",
+        "farm": "Mahalaxmi Dairy",
+        "status": {
+          "text": "Healthy",
+          "variant": "neutral",
+          "dot": false
+        },
+        "care_status": "HEALTHY",
+        "follow_up_due": false,
+        "last_follow_up": "N/A"
+      },
+      {
+        "id": "FLK-2026-042",
+        "type": "Poultry",
+        "farm": "Sunrise Poultry",
+        "status": {
+          "text": "Healthy",
+          "variant": "neutral",
+          "dot": false
+        },
+        "care_status": "HEALTHY",
+        "follow_up_due": false,
+        "last_follow_up": "N/A"
+      },
+      {
+        "id": "FLK-2026-051",
+        "type": "Poultry",
+        "farm": "Sunrise Poultry",
+        "status": {
+          "text": "Healthy",
+          "variant": "neutral",
+          "dot": false
+        },
+        "care_status": "HEALTHY",
+        "follow_up_due": false,
+        "last_follow_up": "N/A"
+      }
+    ]
+  },
+  "/api/lab/queue": {
+    "awaiting": [
+      {
+        "id": "EGG-2026-00255",
+        "product": "Eggs",
+        "productSub": "Eggs",
+        "source": "Sunrise Poultry",
+        "sourceSub": "Poultry FLK-2026-051",
+        "sample": "LAB-EGG-01142",
+        "arrival": "TBD",
+        "priority": "ROUTINE",
+        "priorityColor": "neutral",
+        "reason": "",
+        "action": "Receive Sample \u2192",
+        "highlighted": false
+      },
+      {
+        "id": "MEAT-2026-00091",
+        "product": "Meat",
+        "productSub": "Meat",
+        "source": "Green Valley Livestock",
+        "sourceSub": "",
+        "sample": "LAB-MT-00481",
+        "arrival": "TBD",
+        "priority": "MODERATE",
+        "priorityColor": "neutral",
+        "reason": "",
+        "action": "Receive Sample \u2192",
+        "highlighted": false
+      },
+      {
+        "id": "MLK-2026-00131",
+        "product": "Milk",
+        "productSub": "Raw Milk",
+        "source": "Mahalaxmi Dairy",
+        "sourceSub": "Cow MP-087",
+        "sample": "LAB-MLK-00992",
+        "arrival": "TBD",
+        "priority": "HIGH PRIORITY",
+        "priorityColor": "red",
+        "reason": "",
+        "action": "Receive Sample \u2192",
+        "highlighted": true
+      }
+    ],
+    "ready": [
+      {
+        "id": "MLK-2026-00124",
+        "product": "Milk",
+        "source": "Shree Krishna Dairy",
+        "sample": "LAB-MLK-00981",
+        "tests": [
+          {
+            "name": "Product Quality",
+            "status": "done"
+          },
+          {
+            "name": "Microbiological Safety",
+            "status": "active"
+          },
+          {
+            "name": "Antimicrobial Residue",
+            "status": "pending"
+          }
+        ],
+        "action": "Continue Testing \u2192"
+      }
+    ]
+  },
+  "/api/lab/results": {
+    "items": [
+      {
+        "id": "MEAT-2026-00072",
+        "product": "Meat",
+        "source": "Raj Farms",
+        "sample": "LAB-MT-00461",
+        "date": "28 Nov 2026",
+        "tests": [
+          {
+            "label": "Product Quality",
+            "result": "COMPLIANT",
+            "ok": true
+          },
+          {
+            "label": "Microbiological Safety",
+            "result": "COMPLIANT",
+            "ok": true
+          },
+          {
+            "label": "Antimicrobial Residue",
+            "result": "N/A",
+            "ok": false
+          }
+        ],
+        "status": "ACTION REQUIRED",
+        "statusColor": "red",
+        "action": "Review \u2192",
+        "outcome": "hold"
+      },
+      {
+        "id": "MLK-2026-00118",
+        "product": "Milk",
+        "source": "Mahalaxmi Dairy",
+        "sample": "LAB-MLK-00972",
+        "date": "28 Nov 2026",
+        "tests": [
+          {
+            "label": "Product Quality",
+            "result": "COMPLIANT",
+            "ok": true
+          },
+          {
+            "label": "Microbiological Safety",
+            "result": "COMPLIANT",
+            "ok": true
+          },
+          {
+            "label": "Antimicrobial Residue",
+            "result": "WITHIN LIMIT",
+            "ok": true
+          }
+        ],
+        "status": "VERIFIED",
+        "statusColor": "green",
+        "action": "View Report \u2192",
+        "outcome": "released"
+      },
+      {
+        "id": "EGG-2026-00241",
+        "product": "Eggs",
+        "source": "Sunrise Poultry",
+        "sample": "LAB-EGG-01128",
+        "date": "28 Nov 2026",
+        "tests": [
+          {
+            "label": "Physical Quality",
+            "result": "COMPLIANT",
+            "ok": true
+          },
+          {
+            "label": "Microbiological Safety",
+            "result": "COMPLIANT",
+            "ok": true
+          },
+          {
+            "label": "Antimicrobial Residue",
+            "result": "WITHIN LIMIT",
+            "ok": true
+          }
+        ],
+        "status": "AWAITING VERIFICATION",
+        "statusColor": "amber",
+        "action": "Review Assessment \u2192",
+        "outcome": "released"
+      },
+      {
+        "id": "MEAT-2026-00087",
+        "product": "Meat",
+        "source": "Green Valley Livestock",
+        "sample": "LAB-MT-00472",
+        "date": "28 Nov 2026",
+        "tests": [
+          {
+            "label": "Product Quality",
+            "result": "COMPLIANT",
+            "ok": true
+          },
+          {
+            "label": "Microbiological Safety",
+            "result": "COMPLIANT",
+            "ok": true
+          },
+          {
+            "label": "Antimicrobial Residue",
+            "result": "REVIEW REQUIRED",
+            "ok": false
+          }
+        ],
+        "status": "ACTION REQUIRED",
+        "statusColor": "red",
+        "action": "Review \u2192",
+        "outcome": "hold"
+      }
+    ]
+  },
+  "/api/lab/reports": {
+    "summary": [
+      {
+        "v": "0",
+        "l": "Reports Generated",
+        "color": "neutral"
+      },
+      {
+        "v": "0",
+        "l": "Positive Violations",
+        "color": "red"
+      },
+      {
+        "v": "0",
+        "l": "Passed",
+        "color": "green"
+      }
+    ],
+    "items": []
+  },
+  "/api/lab/dispatches": [
+    {
+      "id": "EGG-2026-00255",
+      "date": "28 Nov \u00b7 07:23 PM",
+      "createdAt": "2026-11-28T19:23:23.340472",
+      "product": "Eggs",
+      "productSub": "Flock FLK-2026-051",
+      "source": "Sunrise Poultry",
+      "sourceSub": "Poultry FLK-2026-051",
+      "sample": "LAB-EGG-01142",
+      "sampleStatus": "Awaiting receipt",
+      "sampleColor": "amber",
+      "risk": "ROUTINE",
+      "riskColor": "amber",
+      "status": "AWAITING RECEIPT",
+      "statusColor": "amber",
+      "action": "View \u2192",
+      "clickable": true
+    },
+    {
+      "id": "MEAT-2026-00091",
+      "date": "28 Nov \u00b7 07:23 PM",
+      "createdAt": "2026-11-28T19:23:23.340471",
+      "product": "Meat",
+      "productSub": "Batch M-56",
+      "source": "Green Valley Livestock",
+      "sourceSub": "",
+      "sample": "LAB-MT-00481",
+      "sampleStatus": "Awaiting receipt",
+      "sampleColor": "amber",
+      "risk": "MODERATE",
+      "riskColor": "amber",
+      "status": "AWAITING RECEIPT",
+      "statusColor": "amber",
+      "action": "View \u2192",
+      "clickable": true
+    },
+    {
+      "id": "MLK-2026-00131",
+      "date": "28 Nov \u00b7 07:23 PM",
+      "createdAt": "2026-11-28T19:23:23.340470",
+      "product": "Milk",
+      "productSub": "Raw Milk",
+      "source": "Mahalaxmi Dairy",
+      "sourceSub": "Cow MP-087",
+      "sample": "LAB-MLK-00992",
+      "sampleStatus": "Awaiting receipt",
+      "sampleColor": "amber",
+      "risk": "HIGH",
+      "riskColor": "red",
+      "status": "AWAITING RECEIPT",
+      "statusColor": "amber",
+      "action": "View \u2192",
+      "clickable": true
+    },
+    {
+      "id": "MEAT-2026-00072",
+      "date": "28 Nov \u00b7 07:23 PM",
+      "createdAt": "2026-11-28T19:23:23.340468",
+      "product": "Meat",
+      "productSub": "Batch M-18",
+      "source": "Raj Farms",
+      "sourceSub": "",
+      "sample": "LAB-MT-00461",
+      "sampleStatus": "On hold",
+      "sampleColor": "green",
+      "risk": "HIGH",
+      "riskColor": "red",
+      "status": "ON HOLD",
+      "statusColor": "amber",
+      "action": "View \u2192",
+      "clickable": true
+    },
+    {
+      "id": "MLK-2026-00118",
+      "date": "28 Nov \u00b7 07:23 PM",
+      "createdAt": "2026-11-28T19:23:23.340467",
+      "product": "Milk",
+      "productSub": "Raw milk",
+      "source": "Mahalaxmi Dairy",
+      "sourceSub": "Cow MP-087",
+      "sample": "LAB-MLK-00972",
+      "sampleStatus": "Verified",
+      "sampleColor": "green",
+      "risk": "ROUTINE",
+      "riskColor": "amber",
+      "status": "VERIFIED",
+      "statusColor": "amber",
+      "action": "View \u2192",
+      "clickable": true
+    },
+    {
+      "id": "EGG-2026-00241",
+      "date": "28 Nov \u00b7 07:23 PM",
+      "createdAt": "2026-11-28T19:23:23.340466",
+      "product": "Eggs",
+      "productSub": "Flock dispatch",
+      "source": "Sunrise Poultry",
+      "sourceSub": "Poultry FLK-2026-042",
+      "sample": "LAB-EGG-01128",
+      "sampleStatus": "Awaiting verification",
+      "sampleColor": "green",
+      "risk": "ROUTINE",
+      "riskColor": "amber",
+      "status": "AWAITING VERIFICATION",
+      "statusColor": "amber",
+      "action": "View \u2192",
+      "clickable": true
+    },
+    {
+      "id": "MEAT-2026-00087",
+      "date": "28 Nov \u00b7 07:23 PM",
+      "createdAt": "2026-11-28T19:23:23.340464",
+      "product": "Meat",
+      "productSub": "Batch M-42",
+      "source": "Green Valley Livestock",
+      "sourceSub": "",
+      "sample": "LAB-MT-00472",
+      "sampleStatus": "On hold",
+      "sampleColor": "green",
+      "risk": "HIGH",
+      "riskColor": "red",
+      "status": "ON HOLD",
+      "statusColor": "amber",
+      "action": "View \u2192",
+      "clickable": true
+    },
+    {
+      "id": "MLK-2026-00124",
+      "date": "28 Nov \u00b7 07:23 PM",
+      "createdAt": "2026-11-28T19:23:23.340461",
+      "product": "Milk",
+      "productSub": "Raw milk",
+      "source": "Shree Krishna Dairy",
+      "sourceSub": "Buffalo MP-104",
+      "sample": "LAB-MLK-00981",
+      "sampleStatus": "Testing",
+      "sampleColor": "green",
+      "risk": "HIGH",
+      "riskColor": "red",
+      "status": "TESTING",
+      "statusColor": "amber",
+      "action": "View \u2192",
+      "clickable": true
+    }
+  ]
+}

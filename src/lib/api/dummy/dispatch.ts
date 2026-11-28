@@ -17,6 +17,13 @@ export interface DispatchItem {
   animal_flock: string;
   date: string;
   status: "cleared" | "withdrawal" | "blocked" | "lab_pending";
+  mrlMeasuredPpm?: number | null;
+  mrlPermittedPpm?: number | null;
+}
+
+export interface DispatchesData {
+  summary: DispatchStatSummary;
+  items: DispatchItem[];
 }
 
 export interface DispatchSafetyOutcome {
@@ -49,10 +56,10 @@ const toItem = (dispatch: FarmerDispatch): DispatchItem => ({
   status: dispatch.status,
 });
 
-export const getDispatches = async () => {
+export const getDispatches = async (): Promise<DispatchesData> => {
   const token = getToken();
   const res = await fetch(`${API_BASE}/api/farmer/dispatch`, { headers: { Authorization: `Bearer ${token}` } });
-  return (await res.json()) as any;
+  return (await res.json()) as DispatchesData;
 };
 
 export const checkDispatchSafety = async (
@@ -106,7 +113,11 @@ export interface DispatchDetail {
   product: string;
   animal_flock: string;
   date: string;
-  status: "cleared" | "withdrawal" | "blocked";
+  status: DispatchItem["status"];
+  mrlMeasuredPpm: number | null;
+  mrlPermittedPpm: number | null;
+  passport_id: string;
+  qr_data: string;
   timeline: { label: string; status: "complete" | "current" | "upcoming" }[];
   cleared_checklist?: string[];
   withdrawal_detail?: {
@@ -114,7 +125,7 @@ export interface DispatchDetail {
     treatment_id: string;
   };
   blocked_detail?: {
-    failed_gates: { gate: string; message: string }[];
+    failed_gates: { gate?: string; message: string }[];
     warnings: { icon: string; message: string }[];
   };
 }
@@ -155,9 +166,9 @@ const timelineFor = (status: DispatchItem["status"]): DispatchDetail["timeline"]
 export const getDispatchDetail = async (dispatchId: string): Promise<DispatchDetail> => {
   const token = getToken();
   const res = await fetch(`${API_BASE}/api/farmer/dispatch/${dispatchId}`, { headers: { Authorization: `Bearer ${token}` } });
-  const data = await res.json();
+  const data: DispatchDetail = await res.json();
   if (data) {
     data.timeline = timelineFor(data.status);
   }
-  return data as any;
+  return data;
 };

@@ -32,7 +32,12 @@ export interface TreatmentItem {
   administered_time: string;
   status: "Active" | "Withdrawal" | "Completed" | "Unsigned";
   badges: BadgeData[];
-  withdrawal?: WithdrawalData;
+  withdrawal?: WithdrawalData | null;
+}
+
+export interface TreatmentsData {
+  summary: TreatmentSummary;
+  items: TreatmentItem[];
 }
 
 export interface PrescriptionOption {
@@ -52,7 +57,7 @@ const speciesLabel = (animalId: string): string => {
   return animal ? animal.species : "";
 };
 
-export const getTreatments = async () => {
+export const getTreatments = async (): Promise<TreatmentsData> => {
   const token = getToken();
   const res = await fetch(`${API_BASE}/api/farmer/treatments`, {
     method: "GET",
@@ -66,7 +71,7 @@ export const getTreatments = async () => {
   if (!res.ok) {
     throw new Error("Unable to load treatments. Please sign in and try again.");
   }
-  return await res.json() as any;
+  return await res.json() as TreatmentsData;
 };
 
 export const createTreatment = async (payload: { animal_ids: string[]; prescription_option_id: string; timing: string; backdated_at?: string }) => {

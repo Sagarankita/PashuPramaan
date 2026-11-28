@@ -1,10 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { store } from "./store";
 import { getFarmDetail } from "@/lib/api/dummy/farm-detail";
 import { getFarmerDashboard } from "@/lib/api/dummy/farmer-dashboard";
 import { getTreatments, getTreatmentDetail } from "@/lib/api/dummy/treatments";
-import { getDispatches } from "@/lib/api/dummy/dispatch";
+import { getDispatches, getDispatchDetail } from "@/lib/api/dummy/dispatch";
 import { getPrescriptionsList } from "@/lib/api/dummy/vet-prescriptions";
 import { getVetDashboard } from "@/lib/api/dummy/vet-dashboard";
 import { getPrescriptionForSigning } from "@/lib/api/dummy/vet-sign-flow";
@@ -13,6 +13,22 @@ import { fetchTestingQueue } from "@/lib/api/dummy/lab-testing";
 import { fetchLabResults } from "@/lib/api/dummy/lab-results";
 import { fetchLabReports } from "@/lib/api/dummy/lab-reports";
 import { fetchLabDispatches } from "@/lib/api/dummy/lab-dispatches";
+import apiResponses from "./fixtures/fastapi-responses.json";
+
+// The integrated adapters fetch FastAPI; unit tests must not depend on a running
+// API, local login state or a mutable database. These are demo API snapshots.
+vi.mock("@/lib/api/dummy/auth-utils", () => ({ getToken: () => "test-token" }));
+
+beforeEach(() => {
+  const responses: Record<string, unknown> = apiResponses;
+  vi.stubGlobal("fetch", vi.fn<typeof fetch>(async input => {
+    const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
+    if (!(url.pathname in responses)) throw new Error(`Unmocked API request: ${url.pathname}`);
+    return Response.json(responses[url.pathname]);
+  }));
+});
+
+afterEach(() => vi.unstubAllGlobals());
 
 const duplicates = (ids: string[]): string[] => ids.filter((id, i) => ids.indexOf(id) !== i);
 
@@ -68,7 +84,7 @@ describe("farmer adapters", () => {
   it("shows MP-104 as a Buffalo under treatment", async () => {
     const farm = await getFarmDetail();
     const mp104 = farm.animals.find((a) => a.id === "MP-104");
-    expect(mp104).toMatchObject({ type: "Buffalo", status: "under_treatment" });
+    expect(mp104).toMatchObject({ species: "Buffalo", type: "Dairy", status: "under_treatment" });
     expect(farm.farm.name).toBe("Shree Krishna Dairy");
   });
 
@@ -89,6 +105,16 @@ describe("farmer adapters", () => {
     ).toBe(rosterUnderTreatment);
   });
 
+  it("counts each species from its returned care statuses rather than its production type", async () => {
+    const farm = await getFarmDetail();
+    expect(farm.species_overview).toEqual([
+      { species: "Cows", count: 3, healthy_count: 2, under_treatment_count: 0, waiting_count: 1 },
+      { species: "Buffaloes", count: 6, healthy_count: 3, under_treatment_count: 1, waiting_count: 2 },
+      { species: "Goats", count: 2, healthy_count: 2, under_treatment_count: 0, waiting_count: 0 },
+    ]);
+    expect(farm.farm).toMatchObject({ cows_count: 3, buffaloes_count: 6, goats_count: 2 });
+  });
+
   it("names the low medicine instead of 'Medicine A'", async () => {
     const dashboard = await getFarmerDashboard();
     const medicine = dashboard.attention_items.find((item) => item.type === "medicine");
@@ -104,21 +130,52 @@ describe("farmer adapters", () => {
     expect(trt2.species).toBe("Poultry");
   });
 
-  it("puts DSP-024 under withdrawal while MP-104's course runs", async () => {
+  it("keeps dispatch counts consistent with the integrated list endpoint", async () => {
     const { items, summary } = await getDispatches();
-    expect(items.find((d) => d.id === "DSP-024")?.status).toBe("withdrawal");
+    // FastAPI intentionally excludes the short legacy seed IDs from this list.
+    expect(items.every(dispatch => dispatch.id.length > 7)).toBe(true);
     expect(summary.under_withdrawal).toBe(items.filter((d) => d.status === "withdrawal").length);
+  });
+
+  it("preserves a withdrawal dispatch's missing assay values and passport fields", async () => {
+    const detail = await getDispatchDetail("DSP-024");
+    const response = apiResponses["/api/farmer/dispatch/DSP-024"];
+    expect(detail.status).toBe("withdrawal");
+    expect(detail.mrlMeasuredPpm).toBeNull();
+    expect(detail.mrlPermittedPpm).toBeNull();
+    expect(detail.passport_id).toBe(response.passport_id);
+    expect(detail.qr_data).toBe(response.qr_data);
+    expect(detail.timeline.find(step => step.status === "current")?.label).toBe("Withdrawal");
+  });
+
+  it("uses the lab verification timeline for a pending dispatch without adding assay values", async () => {
+    const response = { ...apiResponses["/api/farmer/dispatch/DSP-024"], status: "lab_pending" };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(response)));
+    const detail = await getDispatchDetail("DSP-024");
+    expect(detail.status).toBe("lab_pending");
+    expect(detail.mrlMeasuredPpm).toBeNull();
+    expect(detail.mrlPermittedPpm).toBeNull();
+    expect(detail.timeline.find(step => step.status === "current")?.label).toBe("Lab Verification");
   });
 });
 
 describe("vet adapters", () => {
+  it("provides the raw statuses used by every prescription filter", async () => {
+    const { items, summary } = await getPrescriptionsList();
+    expect(items).toHaveLength(summary.all_count);
+    expect(items.filter(item => item.status === "SIGN_REQUIRED")).toHaveLength(summary.awaiting_signature_count);
+    expect(items.filter(item => item.status === "UNSIGNED_EMERGENCY")).toHaveLength(summary.unsigned_emergency_count);
+    expect(items.filter(item => item.status === "SIGNED" || item.status === "COUNTERSIGNED")).toHaveLength(summary.signed_count);
+    expect(items.filter(item => item.status === "VOIDED")).toHaveLength(summary.voided_count);
+  });
+
   it("keeps Rx-207 an unsigned emergency everywhere", async () => {
     const list = await getPrescriptionsList();
     const rx207 = list.items.find((item) => item.rx_id === "Rx-207");
     expect(rx207?.status_badges[0].text).toBe("UNSIGNED EMERGENCY");
     expect(list.summary.unsigned_emergency_count).toBe(1);
 
-    const dashboard = await getVetDashboard();
+    const dashboard: typeof apiResponses["/api/vet/dashboard"] = await getVetDashboard();
     expect(dashboard.workload.unsigned_emergency).toBe(1);
     expect(dashboard.alerts).toHaveLength(1);
     expect(dashboard.alerts[0].animal_flock).toBe("Flock P-01");
@@ -126,11 +183,12 @@ describe("vet adapters", () => {
 
   it("agrees on Rx-205's animal across dashboard, list and sign flow", async () => {
     const list = await getPrescriptionsList();
-    const dashboard = await getVetDashboard();
+    const dashboard: typeof apiResponses["/api/vet/dashboard"] = await getVetDashboard();
     const signFlow = await getPrescriptionForSigning("Rx-205");
 
     expect(list.items.find((i) => i.rx_id === "Rx-205")?.animal_flock).toBe("MP-118");
-    expect(dashboard.prescriptions.items.find((i) => i.rx_id === "Rx-205")?.animal_flock).toBe("MP-118");
+    // FastAPI embeds attention items, not a second prescriptions list.
+    expect(dashboard.attention_items.find((item) => item.id === "Rx-205")?.title).toContain("MP-118");
     expect(signFlow.animal).toBe("MP-118");
   });
 
@@ -149,15 +207,25 @@ describe("vet adapters", () => {
     expect(rx205.requires_stewardship_notice).toBe(true);
   });
 
-  it("lists Flock P-01 as under treatment while its emergency is unsigned", async () => {
+  it("preserves the flock's care status when its follow-up badge takes priority", async () => {
     const patients = await getVetPatients();
     const flock = patients.items.find((p) => p.id === "Flock P-01");
-    expect(flock?.status.text).toBe("Under Treatment");
+    expect(flock?.care_status).toBe("UNDER_TREATMENT");
+    expect(flock?.follow_up_due).toBe(true);
+    expect(flock?.status.text).toBe("Follow-up Due");
     expect(patients.summary.under_treatment_count).toBe(2);
   });
 });
 
 describe("lab adapters", () => {
+  it("preserves the reports envelope, including an empty items collection", async () => {
+    const reports = await fetchLabReports();
+    expect(reports.summary).toEqual(apiResponses["/api/lab/reports"].summary);
+    expect(reports.items).toEqual(apiResponses["/api/lab/reports"].items);
+    expect(Array.isArray(reports)).toBe(false);
+    expect(Array.isArray(reports.items)).toBe(true);
+  });
+
   it("never lists a sample as both awaiting receipt and ready", async () => {
     const queue = await fetchTestingQueue();
     const awaiting = queue.awaiting.map((a) => a.id);
@@ -169,18 +237,18 @@ describe("lab adapters", () => {
 
   it("keeps the milk lot on the bench instead of cleared", async () => {
     const results = await fetchLabResults();
-    const reports = await fetchLabReports();
+    const { items: reports } = await fetchLabReports();
     const dispatches = await fetchLabDispatches();
 
     expect(results.map((r) => r.id)).not.toContain("MLK-2026-00124");
     expect(reports.map((r) => r.id)).not.toContain("MLK-2026-00124");
-    expect(dispatches.find((d) => d.id === "MLK-2026-00124")?.status).toBe("IN PROGRESS");
+    expect(dispatches.find((d) => d.id === "MLK-2026-00124")?.status).toBe("TESTING");
   });
 
   it("tells one story per lot across dispatches, results and reports", async () => {
     const dispatches = await fetchLabDispatches();
     const results = await fetchLabResults();
-    const reports = await fetchLabReports();
+    const { items: reports } = await fetchLabReports();
 
     results.forEach((result) => {
       const dispatch = dispatches.find((d) => d.id === result.id);

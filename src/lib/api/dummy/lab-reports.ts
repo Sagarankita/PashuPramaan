@@ -58,7 +58,9 @@ export const REPORTS_SUMMARY: ReportsSummary[] = [
   { v: "116", l: "Passed", color: "green" },
 ];
 
-export async function fetchLabReports(): Promise<{ summary: ReportsSummary[], items: LabReport[] }> {
+export type LabReportsData = { summary: ReportsSummary[]; items: LabReport[] };
+
+export async function fetchLabReports(): Promise<LabReportsData> {
   const token = getToken();
   const res = await fetch(`${API_BASE}/api/lab/reports`, {
     headers: { "Authorization": `Bearer ${token}` }
