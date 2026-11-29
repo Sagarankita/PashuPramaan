@@ -1,15 +1,58 @@
 import { API_BASE } from "@/lib/api/base-url";
-export const loginUser = async (role: string, userId: string, password: string) => {
-  const res = await fetch(`${API_BASE}/api/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username: userId, password, role })
-  });
-  if (!res.ok) throw new Error("Login failed");
-  const data = await res.json();
-  // Ensure token is saved for getToken to use
-  if (typeof window !== "undefined") {
-    localStorage.setItem("token", data.token);
+
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1", "0.0.0.0"]);
+
+/** A deployed page must never send credentials to the visitor's own device. */
+export function validateLoginConnection(apiBase: string, pageOrigin: string): void {
+  const page = new URL(pageOrigin);
+  const api = new URL(apiBase, page);
+  if (!LOOPBACK_HOSTS.has(page.hostname) && LOOPBACK_HOSTS.has(api.hostname)) {
+    throw new Error("Sign-in is unavailable because this site's server connection has not been configured. Please contact the site administrator.");
   }
-  return { role, userId, name: data.farmer?.name || "Dummy User" };
+  if (page.protocol === "https:" && api.protocol !== "https:") {
+    throw new Error("Sign-in is unavailable because the server connection is not secure. Please contact the site administrator.");
+  }
+}
+
+export const loginUser = async (role: string, userId: string, password: string) => {
+  if (typeof window !== "undefined") {
+    validateLoginConnection(API_BASE, window.location.origin);
+  }
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 45_000);
+  try {
+    let res: Response;
+    try {
+      res = await fetch(`${API_BASE}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: userId.trim(), password, role }),
+        signal: controller.signal,
+      });
+    } catch {
+      throw new Error(controller.signal.aborted
+        ? "The sign-in service took too long to respond. Please try again."
+        : "Unable to reach the sign-in service. Please check your connection and try again.");
+    }
+    if (res.status === 401 || res.status === 403) {
+      throw new Error("Unable to sign in. Please check your user ID, password and selected role.");
+    }
+    if (!res.ok) throw new Error("The sign-in service is temporarily unavailable. Please try again.");
+    const data: { token?: unknown; farmer?: { name?: string } } = await res.json().catch(() => {
+      throw new Error("The sign-in service returned an invalid response. Please try again.");
+    });
+    if (typeof data?.token !== "string" || !data.token.trim()) {
+      throw new Error("The sign-in service returned an invalid response. Please try again.");
+    }
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem("token", data.token);
+      } catch {
+        throw new Error("Your browser could not save your sign-in. Please allow site storage and try again.");
+      }
+    }
+    return { role, userId: userId.trim(), name: data.farmer?.name || "Dummy User" };
+  } finally {
+    clearTimeout(timeout);
+  }
 };

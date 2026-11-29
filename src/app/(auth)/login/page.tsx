@@ -22,15 +22,16 @@ export default function LoginPage() {
   const [userId, setUserId] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [isLoading, setIsLoading] = React.useState(false);
+  const [loginError, setLoginError] = React.useState<string | null>(null);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!role || !userId || !password) return; // Basic validation
+    if (isLoading || !role || !userId.trim() || !password) return;
 
+    setLoginError(null);
     setIsLoading(true);
     try {
-      const user = await loginUser(role, userId, password);
-      console.log("Logged in user:", user);
+      await loginUser(role, userId, password);
       
       if (role === "farmer") {
         router.push("/farmer/home");
@@ -42,7 +43,7 @@ export default function LoginPage() {
         router.push("/lab/dashboard");
       }
     } catch (error) {
-      console.error("Login failed", error);
+      setLoginError(error instanceof Error ? error.message : "Unable to sign in. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -86,7 +87,7 @@ export default function LoginPage() {
         <hr className="border-[var(--color-border)] mb-6" />
 
         {/* Form section */}
-        <form onSubmit={handleLogin} className="space-y-4">
+        <form onSubmit={handleLogin} className="space-y-4" aria-busy={isLoading}>
           <div className="space-y-1.5 relative z-50">
             <label className="block text-xs font-semibold text-[var(--color-text)]">
               Select your role
@@ -100,10 +101,15 @@ export default function LoginPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-[var(--color-text)]">
+            <label htmlFor="login-user-id" className="block text-xs font-semibold text-[var(--color-text)]">
               User ID
             </label>
             <Input 
+              id="login-user-id"
+              name="username"
+              autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
               type="text" 
               placeholder="Enter User ID" 
               value={userId}
@@ -113,10 +119,13 @@ export default function LoginPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-[var(--color-text)]">
+            <label htmlFor="login-password" className="block text-xs font-semibold text-[var(--color-text)]">
               Password
             </label>
             <Input 
+              id="login-password"
+              name="password"
+              autoComplete="current-password"
               type="password" 
               placeholder="Enter Password" 
               value={password}
@@ -125,8 +134,13 @@ export default function LoginPage() {
             />
           </div>
 
+          {loginError && (
+            <p role="alert" className="rounded-lg border border-[var(--status-high-text)]/20 bg-[var(--status-high-bg)] px-3 py-3 text-sm leading-relaxed text-[var(--status-high-text)]">
+              {loginError}
+            </p>
+          )}
           <div className="pt-2">
-            <Button type="submit" disabled={isLoading || !role || !userId || !password}>
+            <Button type="submit" disabled={isLoading || !role || !userId.trim() || !password}>
               {isLoading ? "Logging in..." : "Login"}
             </Button>
           </div>
