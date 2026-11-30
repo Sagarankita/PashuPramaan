@@ -4,6 +4,7 @@ from datetime import datetime
 from dateutil import parser
 from sqlalchemy.orm import Session
 from .database import engine, Base, SessionLocal
+from .demo_accounts import seed_demo_staff
 from .models import (
     User, UserRole, Vet, Farm, FarmKind, Animal, Species, CareStatus, HealthEvent,
     Prescription, PrescriptionStatus, AwareClass, PrescriptionOption,
@@ -328,6 +329,7 @@ def seed_db():
                 db.add(aa)
         db.commit()
 
+        seed_demo_staff(db)
         print('Seeding completed successfully!')
 
     finally:
