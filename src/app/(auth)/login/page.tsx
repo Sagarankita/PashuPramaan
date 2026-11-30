@@ -2,11 +2,14 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Beef } from "lucide-react"; // Closest generic animal/livestock glyph available in lucide-react standard
+import { Beef, Stethoscope, FlaskConical, Landmark, LoaderCircle, ArrowUpRight } from "lucide-react";
 import { Select, SelectOption } from "@/components/ui/Select";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
-import { loginUser } from "@/lib/api/dummy/auth";
+import { DEMO_ROLES, type DemoRole } from "@/lib/api/demo-roles";
+import { loginDemo, loginUser } from "@/lib/api/dummy/auth";
+
+const DEMO_ICONS = { farmer: Beef, vet: Stethoscope, lab: FlaskConical, admin: Landmark };
 
 const ROLE_OPTIONS: SelectOption[] = [
   { label: "Farmer / Animal Owner", value: "farmer" },
@@ -22,11 +25,15 @@ export default function LoginPage() {
   const [userId, setUserId] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [isLoading, setIsLoading] = React.useState(false);
+  const loginInFlight = React.useRef(false);
+  const [activeDemo, setActiveDemo] = React.useState<DemoRole | null>(null);
   const [loginError, setLoginError] = React.useState<string | null>(null);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isLoading || !role || !userId.trim() || !password) return;
+    if (loginInFlight.current || !role || !userId.trim() || !password) return;
+
+    loginInFlight.current = true;
 
     setLoginError(null);
     setIsLoading(true);
@@ -45,7 +52,26 @@ export default function LoginPage() {
     } catch (error) {
       setLoginError(error instanceof Error ? error.message : "Unable to sign in. Please try again.");
     } finally {
+      loginInFlight.current = false;
       setIsLoading(false);
+    }
+  };
+
+  const handleDemoLogin = async (demoRole: DemoRole, href: string) => {
+    if (loginInFlight.current) return;
+    loginInFlight.current = true;
+    setActiveDemo(demoRole);
+    setLoginError(null);
+    setIsLoading(true);
+    try {
+      await loginDemo(demoRole);
+      // A fresh document discards pending requests and cached data from an old session.
+      window.location.assign(href);
+    } catch (error) {
+      setLoginError(error instanceof Error ? error.message : "Unable to open the demo. Please try again.");
+      loginInFlight.current = false;
+      setIsLoading(false);
+      setActiveDemo(null);
     }
   };
 
@@ -65,7 +91,7 @@ export default function LoginPage() {
       </div>
 
       {/* Login Card */}
-      <div className="relative z-10 w-full max-w-[420px] bg-[var(--color-surface)] rounded-2xl p-8 shadow-[0_8px_30px_rgb(0,0,0,0.06)]">
+      <div className="relative z-10 w-full max-w-[480px] bg-[var(--color-surface)] rounded-2xl p-5 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.06)]">
         
         {/* Header section */}
         <div className="flex flex-col items-center text-center mb-6">
@@ -80,11 +106,51 @@ export default function LoginPage() {
             Login
           </h1>
           <p className="text-sm text-[var(--color-text-muted)]">
-            Enter your credentials to access your account
+            Explore a workspace or sign in to your account
           </p>
         </div>
 
-        <hr className="border-[var(--color-border)] mb-6" />
+        <section aria-labelledby="demo-heading" aria-busy={isLoading} className="mb-6">
+          <h2 id="demo-heading" className="text-base font-semibold text-[var(--color-primary-dark)]">Explore the demo</h2>
+          <p className="mt-1 mb-4 text-xs leading-relaxed text-[var(--color-text-muted)]">
+            Explore PashuPramaan using sample data. Choose a workspace to begin.
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            {DEMO_ROLES.map(({ role: demoRole, label, description, href }) => {
+              const Icon = DEMO_ICONS[demoRole];
+              const opening = activeDemo === demoRole;
+              return (
+                <button
+                  key={demoRole}
+                  type="button"
+                  disabled={isLoading}
+                  onClick={() => handleDemoLogin(demoRole, href)}
+                  className="group flex min-h-36 flex-col items-start rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3 text-left shadow-sm transition duration-200 motion-safe:hover:-translate-y-0.5 hover:border-[var(--color-primary)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none sm:p-4"
+                >
+                  <span className="mb-3 flex w-full items-center justify-between text-[var(--color-primary)]" aria-hidden="true">
+                    {opening ? <LoaderCircle size={22} className="motion-safe:animate-spin" /> : <Icon size={22} />}
+                    <ArrowUpRight size={16} />
+                  </span>
+                  <span className="text-sm font-semibold leading-snug text-[var(--color-primary-dark)]">{label}</span>
+                  <span className="mt-1 text-xs leading-relaxed text-[var(--color-text-muted)]">{description}</span>
+                </button>
+              );
+            })}
+          </div>
+          {activeDemo && <p role="status" className="mt-3 text-sm text-[var(--color-primary)]">Opening {DEMO_ROLES.find(item => item.role === activeDemo)?.label}…</p>}
+        </section>
+
+        {loginError && (
+          <p role="alert" className="mb-5 rounded-lg border border-[var(--status-high-text)]/20 bg-[var(--status-high-bg)] px-3 py-3 text-sm leading-relaxed text-[var(--status-high-text)]">
+            {loginError}
+          </p>
+        )}
+
+        <div className="mb-6 flex items-center gap-3 text-xs text-[var(--color-text-muted)]">
+          <span className="h-px flex-1 bg-[var(--color-border)]" />
+          <span>Or sign in</span>
+          <span className="h-px flex-1 bg-[var(--color-border)]" />
+        </div>
 
         {/* Form section */}
         <form onSubmit={handleLogin} className="space-y-4" aria-busy={isLoading}>
@@ -134,14 +200,9 @@ export default function LoginPage() {
             />
           </div>
 
-          {loginError && (
-            <p role="alert" className="rounded-lg border border-[var(--status-high-text)]/20 bg-[var(--status-high-bg)] px-3 py-3 text-sm leading-relaxed text-[var(--status-high-text)]">
-              {loginError}
-            </p>
-          )}
           <div className="pt-2">
             <Button type="submit" disabled={isLoading || !role || !userId.trim() || !password}>
-              {isLoading ? "Logging in..." : "Login"}
+              {isLoading && !activeDemo ? "Logging in..." : "Login"}
             </Button>
           </div>
         </form>

@@ -1,3 +1,4 @@
+import type { DemoRole } from "@/lib/api/demo-roles";
 import { API_BASE } from "@/lib/api/base-url";
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1", "0.0.0.0"]);
@@ -14,7 +15,7 @@ export function validateLoginConnection(apiBase: string, pageOrigin: string): vo
   }
 }
 
-export const loginUser = async (role: string, userId: string, password: string) => {
+async function requestLogin(path: string, payload: Record<string, string>, expectedDemoRole?: DemoRole) {
   if (typeof window !== "undefined") {
     validateLoginConnection(API_BASE, window.location.origin);
   }
@@ -23,10 +24,10 @@ export const loginUser = async (role: string, userId: string, password: string) 
   try {
     let res: Response;
     try {
-      res = await fetch(`${API_BASE}/api/auth/login`, {
+      res = await fetch(`${API_BASE}/api/auth/${path}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: userId.trim(), password, role }),
+        body: JSON.stringify(payload),
         signal: controller.signal,
       });
     } catch {
@@ -34,15 +35,23 @@ export const loginUser = async (role: string, userId: string, password: string) 
         ? "The sign-in service took too long to respond. Please try again."
         : "Unable to reach the sign-in service. Please check your connection and try again.");
     }
+    if (expectedDemoRole && !res.ok) {
+      throw new Error(res.status === 403
+        ? "Demo access is not enabled yet. Please try again later."
+        : "This demo is temporarily unavailable. Please try again.");
+    }
     if (res.status === 401 || res.status === 403) {
       throw new Error("Unable to sign in. Please check your user ID, password and selected role.");
     }
     if (!res.ok) throw new Error("The sign-in service is temporarily unavailable. Please try again.");
-    const data: { token?: unknown; farmer?: { name?: string } } = await res.json().catch(() => {
+    const data: { token?: unknown; role?: unknown; farmer?: { name?: string } } = await res.json().catch(() => {
       throw new Error("The sign-in service returned an invalid response. Please try again.");
     });
     if (typeof data?.token !== "string" || !data.token.trim()) {
       throw new Error("The sign-in service returned an invalid response. Please try again.");
+    }
+    if (expectedDemoRole && data.role !== expectedDemoRole) {
+      throw new Error("The demo service returned the wrong workspace. Please try again.");
     }
     if (typeof window !== "undefined") {
       try {
@@ -51,8 +60,18 @@ export const loginUser = async (role: string, userId: string, password: string) 
         throw new Error("Your browser could not save your sign-in. Please allow site storage and try again.");
       }
     }
-    return { role, userId: userId.trim(), name: data.farmer?.name || "Dummy User" };
+    return data;
   } finally {
     clearTimeout(timeout);
   }
+
+}
+
+export const loginUser = async (role: string, userId: string, password: string) => {
+  const data = await requestLogin("login", { username: userId.trim(), password, role });
+  return { role, userId: userId.trim(), name: data.farmer?.name || "Dummy User" };
+};
+
+export const loginDemo = async (role: DemoRole) => {
+  await requestLogin("demo", { role }, role);
 };
