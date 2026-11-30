@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Beef, Stethoscope, FlaskConical, Landmark, LoaderCircle, ArrowUpRight } from "lucide-react";
+import { Beef, Stethoscope, FlaskConical, Landmark, LoaderCircle } from "lucide-react";
 import { Select, SelectOption } from "@/components/ui/Select";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
@@ -106,51 +106,15 @@ export default function LoginPage() {
             Login
           </h1>
           <p className="text-sm text-[var(--color-text-muted)]">
-            Explore a workspace or sign in to your account
+            Enter your credentials to access your account
           </p>
         </div>
-
-        <section aria-labelledby="demo-heading" aria-busy={isLoading} className="mb-6">
-          <h2 id="demo-heading" className="text-base font-semibold text-[var(--color-primary-dark)]">Explore the demo</h2>
-          <p className="mt-1 mb-4 text-xs leading-relaxed text-[var(--color-text-muted)]">
-            Explore PashuPramaan using sample data. Choose a workspace to begin.
-          </p>
-          <div className="grid grid-cols-2 gap-3">
-            {DEMO_ROLES.map(({ role: demoRole, label, description, href }) => {
-              const Icon = DEMO_ICONS[demoRole];
-              const opening = activeDemo === demoRole;
-              return (
-                <button
-                  key={demoRole}
-                  type="button"
-                  disabled={isLoading}
-                  onClick={() => handleDemoLogin(demoRole, href)}
-                  className="group flex min-h-36 flex-col items-start rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3 text-left shadow-sm transition duration-200 motion-safe:hover:-translate-y-0.5 hover:border-[var(--color-primary)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none sm:p-4"
-                >
-                  <span className="mb-3 flex w-full items-center justify-between text-[var(--color-primary)]" aria-hidden="true">
-                    {opening ? <LoaderCircle size={22} className="motion-safe:animate-spin" /> : <Icon size={22} />}
-                    <ArrowUpRight size={16} />
-                  </span>
-                  <span className="text-sm font-semibold leading-snug text-[var(--color-primary-dark)]">{label}</span>
-                  <span className="mt-1 text-xs leading-relaxed text-[var(--color-text-muted)]">{description}</span>
-                </button>
-              );
-            })}
-          </div>
-          {activeDemo && <p role="status" className="mt-3 text-sm text-[var(--color-primary)]">Opening {DEMO_ROLES.find(item => item.role === activeDemo)?.label}…</p>}
-        </section>
 
         {loginError && (
           <p role="alert" className="mb-5 rounded-lg border border-[var(--status-high-text)]/20 bg-[var(--status-high-bg)] px-3 py-3 text-sm leading-relaxed text-[var(--status-high-text)]">
             {loginError}
           </p>
         )}
-
-        <div className="mb-6 flex items-center gap-3 text-xs text-[var(--color-text-muted)]">
-          <span className="h-px flex-1 bg-[var(--color-border)]" />
-          <span>Or sign in</span>
-          <span className="h-px flex-1 bg-[var(--color-border)]" />
-        </div>
 
         {/* Form section */}
         <form onSubmit={handleLogin} className="space-y-4" aria-busy={isLoading}>
@@ -206,6 +170,34 @@ export default function LoginPage() {
             </Button>
           </div>
         </form>
+
+        <section aria-labelledby="demo-heading" aria-busy={isLoading} className="mt-6">
+          <div className="mb-3 flex items-center gap-3 text-xs text-[var(--color-text-muted)]">
+            <span className="h-px flex-1 bg-[var(--color-border)]" />
+            <h2 id="demo-heading">Or explore a demo</h2>
+            <span className="h-px flex-1 bg-[var(--color-border)]" />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {DEMO_ROLES.map(({ role: demoRole, label, href }) => {
+              const Icon = DEMO_ICONS[demoRole];
+              const opening = activeDemo === demoRole;
+              return (
+                <button
+                  key={demoRole}
+                  type="button"
+                  aria-label={label}
+                  disabled={isLoading}
+                  onClick={() => handleDemoLogin(demoRole, href)}
+                  className="flex h-12 items-center justify-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 text-xs font-medium text-[var(--color-primary)] transition-colors hover:border-[var(--color-primary)] hover:bg-[var(--color-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none sm:text-sm"
+                >
+                  {opening ? <LoaderCircle size={16} className="shrink-0 motion-safe:animate-spin" aria-hidden="true" /> : <Icon size={16} className="shrink-0" aria-hidden="true" />}
+                  <span>{label.replace(" Demo", "")}</span>
+                </button>
+              );
+            })}
+          </div>
+          {activeDemo && <p role="status" className="mt-3 text-sm text-[var(--color-primary)]">Opening {DEMO_ROLES.find(item => item.role === activeDemo)?.label}…</p>}
+        </section>
 
         {/* Footer links */}
         <div className="mt-6 flex flex-col items-center gap-2 text-sm text-[var(--color-text-muted)]">

@@ -1,6 +1,6 @@
 # One-click demo access
 
-The login page offers Farmer, Veterinarian, Laboratory and Regulator demos above the existing sign-in form. Each calls `POST /api/auth/demo` with its role and opens the corresponding workspace only after a valid session response. Entering a demo reloads the document to discard any previous session's in-memory cache and pending requests. These are shared sample-data accounts; demo entry does not reset data or make workflows read only.
+The login page offers Farmer, Veterinarian, Laboratory and Regulator demos below the existing sign-in form and above the account-help links. Each calls `POST /api/auth/demo` with its role and opens the corresponding workspace only after a valid session response. Entering a demo reloads the document to discard any previous session's in-memory cache and pending requests. These are shared sample-data accounts; demo entry does not reset data or make workflows read only.
 
 The new backend endpoint is disabled unless `DEMO_LOGIN_ENABLED=true`. It uses exact role/account mappings and never falls back to another user. This uses the prototype's existing session mechanism and does not add production authentication.
 
