@@ -12,7 +12,9 @@ from app.models import (
 from app.api.deps import get_db, get_current_user
 from app.lab_workflow import (
     build_lab_dashboard,
+    criterion_for,
     ensure_standard_tests,
+    meets_criterion,
     first_pending,
     queue_bucket,
     test_state_token,
@@ -106,7 +108,7 @@ def get_dispatch_detail(dispatchId: str, db: Session = Depends(get_db)):
     s = _find_sample(db, dispatchId)
     tests = ensure_standard_tests(db, s)
     db.commit()
-    assessments = workspace_assessments(tests)
+    assessments = workspace_assessments(tests, s.product)
     test_items = []
     for a in assessments:
         state = a["state"]
@@ -215,7 +217,7 @@ def get_queue(db: Session = Depends(get_db)):
             })
         elif bucket == "ready":
             tests_list = []
-            for t in workspace_assessments(s.tests or []):
+            for t in workspace_assessments(s.tests or [], s.product):
                 tests_list.append({
                     "name": t["label"],
                     "status": t["state"],
@@ -251,7 +253,7 @@ def get_workspace(sampleId: str, db: Session = Depends(get_db)):
         "riskLevel": s.priority.replace(" PRIORITY", "").upper() if s.priority else "MODERATE",
         "antimicrobialContext": "",
         "antimicrobialStatus": "",
-        "assessments": workspace_assessments(tests)
+        "assessments": workspace_assessments(tests, s.product)
     }
 
 class TestSubmission(BaseModel):
@@ -276,11 +278,11 @@ def submit_test(sampleId: str, req: TestSubmission, db: Session = Depends(get_db
     if test is None:
         raise HTTPException(status_code=404, detail="Test not found")
 
-    mrl_limit = 0.1
-    is_ok = req.result_value <= mrl_limit
+    criterion = criterion_for(s.product, test.name)
+    is_ok = meets_criterion(criterion, req.result_value)
 
     test.state = LabTestState.DONE
-    test.result = f"{req.result_value} {req.unit}"
+    test.result = f"{req.result_value:g} {criterion['unit']}"
     test.ok = is_ok
 
     if s.stage in (LabStage.AWAITING_RECEIPT, LabStage.RECEIVED):
@@ -296,7 +298,8 @@ def submit_test(sampleId: str, req: TestSubmission, db: Session = Depends(get_db
         "success": True,
         "sample_id": sampleId,
         "test_id": test.id,
-        "verdict": "WITHIN_MRL" if is_ok else "EXCEEDED",
+        "verdict": "COMPLIANT" if is_ok else "OUT_OF_LIMIT",
+        "criterion": criterion,
         "next_step": "verification_required" if not next_test else "continue"
     }
 

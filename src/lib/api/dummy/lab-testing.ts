@@ -82,8 +82,24 @@ export type WorkspaceData = {
     checks?: string[];
     result?: string | null;
     ok?: boolean;
+    criterion?: TestCriterion;
   }>;
 };
+
+export type TestCriterion = {
+  parameter: string;
+  unit: string;
+  min: number | null;
+  max: number | null;
+  limitLabel: string;
+};
+
+export function meetsCriterion(criterion: TestCriterion | undefined, value: number): boolean {
+  if (!criterion) return value <= 0.1;
+  if (criterion.min !== null && value < criterion.min) return false;
+  if (criterion.max !== null && value > criterion.max) return false;
+  return true;
+}
 
 export async function fetchTestingWorkspace(sampleId: string): Promise<WorkspaceData> {
   const token = getToken();

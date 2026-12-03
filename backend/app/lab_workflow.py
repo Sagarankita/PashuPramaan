@@ -14,6 +14,71 @@ STANDARD_TEST_SPECS = (
 )
 
 
+# One reportable parameter per test, per product. Limits follow FSSAI / Codex
+# conventions for raw produce. Residue stays on the platform-wide 0.10 ppm limit
+# that the passport, farmer dispatch and lab report already use.
+RESIDUE_LIMIT_PPM = 0.10
+
+ACCEPTANCE_CRITERIA = {
+    "MILK": {
+        "quality": {"parameter": "Milk fat", "unit": "%", "min": 3.2, "max": None},
+        "micro": {"parameter": "Standard plate count", "unit": "cfu/ml", "min": None, "max": 100000},
+        "residue": {"parameter": "Beta-lactam residue", "unit": "ppm", "min": None, "max": RESIDUE_LIMIT_PPM},
+    },
+    "MEAT": {
+        "quality": {"parameter": "Carcass pH (24 h)", "unit": "pH", "min": 5.4, "max": 6.2},
+        "micro": {"parameter": "Aerobic plate count", "unit": "cfu/g", "min": None, "max": 1000000},
+        "residue": {"parameter": "Tetracycline residue", "unit": "ppm", "min": None, "max": RESIDUE_LIMIT_PPM},
+    },
+    "EGGS": {
+        "quality": {"parameter": "Haugh unit", "unit": "HU", "min": 60, "max": None},
+        "micro": {"parameter": "Total plate count", "unit": "cfu/g", "min": None, "max": 100000},
+        "residue": {"parameter": "Enrofloxacin residue", "unit": "ppm", "min": None, "max": RESIDUE_LIMIT_PPM},
+    },
+}
+
+
+def test_kind(test_name: Optional[str]) -> str:
+    name = (test_name or "").lower()
+    if "residue" in name or "antimicrobial" in name or "beta" in name:
+        return "residue"
+    if "micro" in name:
+        return "micro"
+    return "quality"
+
+
+def _product_key(product) -> str:
+    raw = getattr(product, "name", None) or str(product or "")
+    key = raw.split(".")[-1].upper()
+    return key if key in ACCEPTANCE_CRITERIA else "MILK"
+
+
+def _fmt(value) -> Optional[str]:
+    if value is None:
+        return None
+    return f"{int(value):,}" if float(value).is_integer() and value >= 1000 else f"{value:g}"
+
+
+def criterion_for(product, test_name: Optional[str]) -> dict:
+    spec = ACCEPTANCE_CRITERIA[_product_key(product)][test_kind(test_name)]
+    lo, hi = _fmt(spec["min"]), _fmt(spec["max"])
+    if lo is not None and hi is not None:
+        limit = f"{lo}–{hi} {spec['unit']}"
+    elif lo is not None:
+        limit = f"≥ {lo} {spec['unit']}"
+    else:
+        limit = f"≤ {hi} {spec['unit']}"
+    return {**spec, "limitLabel": limit}
+
+
+def meets_criterion(criterion: dict, value: float) -> bool:
+    if criterion.get("min") is not None and value < criterion["min"]:
+        return False
+    if criterion.get("max") is not None and value > criterion["max"]:
+        return False
+    return True
+
+
 def test_state_token(state) -> str:
     raw = state.value if hasattr(state, "value") else str(state)
     return raw.split(".")[-1].lower()
@@ -71,11 +136,12 @@ def ensure_standard_tests(db, sample: LabSample) -> list:
     return tests
 
 
-def workspace_assessments(tests: list) -> list[dict]:
+def workspace_assessments(tests: list, product=None) -> list[dict]:
     ordered = sorted(tests, key=_test_sort_key)
     items = []
     for idx, t in enumerate(ordered):
         items.append({
+            "criterion": criterion_for(product, t.name),
             "id": t.id,
             "num": idx + 1,
             "label": t.name,

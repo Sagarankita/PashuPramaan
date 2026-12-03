@@ -330,6 +330,10 @@ def seed_db():
         db.commit()
 
         seed_demo_staff(db)
+
+        from .seed_lots import ensure_lab_pending_enum, seed_lots
+        ensure_lab_pending_enum()
+        seed_lots(db)
         print('Seeding completed successfully!')
 
     finally:

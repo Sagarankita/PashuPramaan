@@ -192,15 +192,16 @@ def safety_from_check(sc_res: dict) -> dict:
     }
 
 
-def lab_payload_from_check(db: Session, animal_id: str, sc_res: dict) -> dict:
+def lab_payload_from_check(db: Session, animal_id: str, sc_res: dict, sample=None) -> dict:
     from app.models import LabSample
 
-    sample = (
-        db.query(LabSample)
-        .filter_by(animalId=animal_id)
-        .order_by(LabSample.createdAt.desc())
-        .first()
-    )
+    if sample is None:
+        sample = (
+            db.query(LabSample)
+            .filter_by(animalId=animal_id)
+            .order_by(LabSample.createdAt.desc())
+            .first()
+        )
     mrl = sc_res.get("mrl") or {}
     lab_available = (sc_res.get("lab_assay") or {}).get("available")
 
@@ -292,6 +293,7 @@ def assemble_row(
     sc_res: dict,
     db: Session,
     is_verified: bool = False,
+    lab_sample=None,
 ) -> dict:
     product_label = product.capitalize() if product else "Milk"
     district = (getattr(farm, "district", None) or "").strip() or "Haryana"
@@ -307,7 +309,7 @@ def assemble_row(
         "animal_id": animal_id,
         "issue_date": issued,
         "expiry_date": expiry,
-        "lab_results": lab_payload_from_check(db, animal_id, sc_res),
+        "lab_results": lab_payload_from_check(db, animal_id, sc_res, sample=lab_sample),
         "health_ledger": build_timeline(db, animal_id, sc_res),
         "vet_signatures": safety,
     }

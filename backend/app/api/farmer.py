@@ -248,7 +248,9 @@ def check_safety(req: SafetyCheckReq, db: Session = Depends(get_db)):
     permitted_ppm = 0.1 
     lab_available = False
     
-    sample = db.query(LabSample).filter_by(animalId=req.animal_flock_id).order_by(desc(LabSample.createdAt)).first()
+    # Latest released lab result for this animal and product. Lots still in the
+    # lab (no report yet) must not hide the last verified result.
+    sample = _latest_reported_sample(db, req.animal_flock_id, req.product_type)
     if sample and sample.report:
         lab_available = True
         lab_result_ppm = sample.report.mrlMeasured
@@ -280,6 +282,50 @@ def check_safety(req: SafetyCheckReq, db: Session = Depends(get_db)):
             "available": lab_available
         }
     }
+
+def _latest_reported_sample(db: Session, animal_id: str, product: str):
+    from app.models import LabReport, LabSample
+    return (
+        db.query(LabSample)
+        .join(LabReport, LabReport.dispatchId == LabSample.dispatchId)
+        .filter(
+            LabSample.animalId == animal_id,
+            LabSample.product == _product_type_from_name(product),
+        )
+        .order_by(desc(LabReport.verifiedOn))
+        .first()
+    )
+
+
+def _record_cleared_dispatch(db: Session, farm, animal_id: str, released):
+    """Dispatch backed by an existing released lab result: no new lab sample needed."""
+    from datetime import datetime
+    import uuid
+
+    if farm is None:
+        raise HTTPException(status_code=400, detail="Farm not found")
+    dsp_id = f"DSP-{str(uuid.uuid4())[:6].upper()}"
+    report = released.report
+    db.add(FarmerDispatch(
+        id=dsp_id,
+        farmId=farm.id,
+        animalId=animal_id,
+        product=released.product,
+        dateLabel=datetime.utcnow().strftime("%d %b %Y"),
+        status=DispatchStatus.CLEARED,
+        prescriptionSigned=True,
+        labDispatchId=released.dispatchId,
+        mrlMeasuredPpm=f"{report.mrlMeasured:g}" if report else None,
+        mrlPermittedPpm=f"{report.mrlLimit:.2f}" if report else None,
+    ))
+    db.commit()
+    return {
+        "dispatch_id": dsp_id,
+        "sample_id": released.sampleId,
+        "product_type": released.product,
+        "created": True,
+    }
+
 
 def _product_type_from_name(product: str) -> ProductType:
     name = (product or "").lower()
@@ -374,7 +420,15 @@ def issue_passport(req: PassportIssueReq, db: Session = Depends(get_db), current
 
     from app.models import LabSample
 
-    if req.dispatch_id:
+    # Already cleared by the lab for this animal and product: issue a verified
+    # passport against that result instead of queueing another sample.
+    released = None
+    if sc_res["eligible"] and not req.dispatch_id:
+        released = _latest_reported_sample(db, animal_id, req.product)
+
+    if released is not None:
+        lab_row = _record_cleared_dispatch(db, farm, animal_id, released)
+    elif req.dispatch_id:
         sample = db.query(LabSample).filter_by(dispatchId=req.dispatch_id).first()
         if not sample:
             raise HTTPException(status_code=404, detail="Dispatch not found")
@@ -394,7 +448,8 @@ def issue_passport(req: PassportIssueReq, db: Session = Depends(get_db), current
         farm=farm,
         sc_res=sc_res,
         db=db,
-        is_verified=False,
+        is_verified=released is not None,
+        lab_sample=released,
     )
     try:
         upsert_passport(row)

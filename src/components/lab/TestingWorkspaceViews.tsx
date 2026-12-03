@@ -4,7 +4,7 @@ import { Badge, BadgeVariant } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { WorkspaceData } from "@/lib/api/dummy/lab-testing";
+import { WorkspaceData, meetsCriterion } from "@/lib/api/dummy/lab-testing";
 import { TreatmentTimeline } from "@/components/farmer/TreatmentTimeline";
 import { useRouter } from "next/navigation";
 
@@ -31,7 +31,11 @@ export function WorkspaceFormView({ data, onNext, onBack }: FormViewProps) {
 
   // Form State
   const [mrlValue, setMrlValue] = React.useState("");
-  const [unit, setUnit] = React.useState("ppm");
+  const criterion = activeTest?.criterion;
+  // Unit follows the active test unless the technician picks another one for it.
+  const [unitChoice, setUnitChoice] = React.useState<{ testId?: string; unit: string } | null>(null);
+  const unit = unitChoice && unitChoice.testId === activeTest?.id ? unitChoice.unit : (criterion?.unit ?? "ppm");
+  const setUnit = (next: string) => setUnitChoice({ testId: activeTest?.id, unit: next });
   const [notes, setNotes] = React.useState("");
   const [draftSaved, setDraftSaved] = React.useState(false);
   const [testMethod, setTestMethod] = React.useState("HPLC");
@@ -41,6 +45,7 @@ export function WorkspaceFormView({ data, onNext, onBack }: FormViewProps) {
     onNext({
       test_id: activeTest.id,
       test_name: activeTest.label || testTitle,
+      criterion,
       mrlValue,
       unit,
       notes
@@ -151,7 +156,12 @@ export function WorkspaceFormView({ data, onNext, onBack }: FormViewProps) {
             
             {/* Antimicrobial MRL */}
             <div>
-              <label className="block text-[10px] font-bold tracking-wider text-[var(--color-text-muted)] uppercase mb-3">Measured Result / Value</label>
+              <label className="block text-[10px] font-bold tracking-wider text-[var(--color-text-muted)] uppercase mb-1">
+                {criterion ? criterion.parameter : "Measured Result / Value"}
+              </label>
+              {criterion && (
+                <p className="text-xs text-[var(--color-text-muted)] mb-3">Acceptance limit: {criterion.limitLabel}</p>
+              )}
               <div className="flex max-w-sm gap-2">
                 <Input 
                   type="number" 
@@ -166,9 +176,13 @@ export function WorkspaceFormView({ data, onNext, onBack }: FormViewProps) {
                   onChange={(e) => setUnit(e.target.value)}
                   className="px-3 border border-[var(--color-border)] rounded-md bg-[var(--color-surface)] text-sm font-semibold text-[var(--color-text-muted)] focus:outline-none"
                 >
+                  {criterion && !["ppm", "%", "cfu/ml"].includes(criterion.unit) && (
+                    <option value={criterion.unit}>{criterion.unit}</option>
+                  )}
                   <option value="ppm">ppm</option>
                   <option value="%">%</option>
                   <option value="cfu/ml">cfu/ml</option>
+                  <option value="cfu/g">cfu/g</option>
                   <option value="unit">unit</option>
                 </select>
               </div>
@@ -254,8 +268,8 @@ function ResultBadge({ ok }: { ok: boolean }) {
 // ----------------------------------------------------------------------
 
 export function WorkspaceReviewView({ payload, activeTest, onBack, onConfirm }: { payload: any, activeTest: any, onBack: () => void, onConfirm: () => void }) {
-  const { mrlValue, unit, notes, test_name } = payload;
-  const isCompliant = Number(mrlValue) <= 0.1; // generic mock limit check since we don't have per-test limits in this schema yet
+  const { mrlValue, unit, notes, test_name, criterion } = payload;
+  const isCompliant = mrlValue !== "" && meetsCriterion(criterion, Number(mrlValue));
 
   return (
     <div className="flex flex-col h-full bg-[var(--color-bg)]">
@@ -278,6 +292,9 @@ export function WorkspaceReviewView({ payload, activeTest, onBack, onConfirm }: 
             <div>
               <p className="text-xs font-semibold text-[var(--color-text-muted)] mb-1">Recorded Value</p>
               <p className="text-sm font-bold text-[var(--color-text)]">{mrlValue ? `${mrlValue} ${unit}` : "—"}</p>
+              {criterion && (
+                <p className="text-xs text-[var(--color-text-muted)] mt-1">{criterion.parameter} · limit {criterion.limitLabel}</p>
+              )}
             </div>
             <ResultBadge ok={isCompliant} />
           </div>
