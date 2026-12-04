@@ -330,6 +330,7 @@ class FarmerDispatch(Base):
     status = Column(Enum(DispatchStatus, name="dispatch_status_enum"), nullable=False)
     treatmentId = Column(String, ForeignKey("treatments.id"), nullable=True)
     labDispatchId = Column(String, ForeignKey("lab_samples.dispatchId"), nullable=True)
+    passportId = Column(String, nullable=True)
     
     mrlMeasuredPpm = Column(String, nullable=True)
     mrlPermittedPpm = Column(String, nullable=True)

@@ -1,7 +1,5 @@
 import { API_BASE } from "@/lib/api/base-url";
 import { getToken } from "./auth-utils";
-import { store } from "@/lib/seed/store";
-import type { FarmerDispatch, Treatment } from "@/lib/seed/types";
 
 export interface DispatchStatSummary {
   active_dispatches: number;
@@ -45,17 +43,6 @@ export interface DispatchSafetyOutcome {
   };
 }
 
-/** Default assay figures used when a treatment is badged "Lab ≤ MRL" but no lab report is on file. */
-const DEFAULT_WITHIN_LIMIT = { lab_result_ppm: "0.04", permitted_ppm: "0.10" };
-
-const toItem = (dispatch: FarmerDispatch): DispatchItem => ({
-  id: dispatch.id,
-  product: dispatch.product,
-  animal_flock: dispatch.animalId,
-  date: dispatch.dateLabel,
-  status: dispatch.status,
-});
-
 export const getDispatches = async (): Promise<DispatchesData> => {
   const token = getToken();
   const res = await fetch(`${API_BASE}/api/farmer/dispatch`, { headers: { Authorization: `Bearer ${token}` } });
@@ -68,7 +55,7 @@ export const checkDispatchSafety = async (
 ): Promise<DispatchSafetyOutcome> => {
   const token = getToken();
   const res = await fetch(`${API_BASE}/api/farmer/dispatch/safety-check`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ product_type: product, animal_flock_id: animalIds[0], farm_id: "FARM-01" }) });
-  return (await res.json()) as any;
+  return (await res.json()) as DispatchSafetyOutcome;
 };
 
 export const issuePassport = async (
@@ -116,8 +103,8 @@ export interface DispatchDetail {
   status: DispatchItem["status"];
   mrlMeasuredPpm: number | null;
   mrlPermittedPpm: number | null;
-  passport_id: string;
-  qr_data: string;
+  passport_id: string | null;
+  qr_data: string | null;
   timeline: { label: string; status: "complete" | "current" | "upcoming" }[];
   cleared_checklist?: string[];
   withdrawal_detail?: {
@@ -166,6 +153,7 @@ const timelineFor = (status: DispatchItem["status"]): DispatchDetail["timeline"]
 export const getDispatchDetail = async (dispatchId: string): Promise<DispatchDetail> => {
   const token = getToken();
   const res = await fetch(`${API_BASE}/api/farmer/dispatch/${dispatchId}`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) throw new Error("Failed to load dispatch details");
   const data: DispatchDetail = await res.json();
   if (data) {
     data.timeline = timelineFor(data.status);

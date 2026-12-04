@@ -1,6 +1,7 @@
 import * as React from "react";
 import { X, Check, Hourglass } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import QRCode from "react-qr-code";
 import { getDispatchDetail } from "@/lib/api/dummy/dispatch";
 import { TreatmentTimeline } from "@/components/farmer/TreatmentTimeline";
 import { Button } from "@/components/ui/Button";
@@ -106,7 +107,7 @@ export function DispatchDetailModal({ dispatchId, onClose }: DispatchDetailModal
                 <div className="text-[10px] font-bold tracking-widest text-[var(--color-text-muted)] uppercase">
                   Timeline
                 </div>
-                <TreatmentTimeline steps={detail.timeline as any} />
+                <TreatmentTimeline steps={detail.timeline} />
               </div>
 
               {/* Conditional Section */}
@@ -127,20 +128,22 @@ export function DispatchDetailModal({ dispatchId, onClose }: DispatchDetailModal
                         </div>
                       )}
                     </div>
-                    <div className="bg-[var(--color-bg)] rounded-xl p-6 flex flex-col items-center gap-3 mt-4 text-center">
-                      <div className="w-24 h-24 bg-[#e2ead8] rounded-xl flex items-center justify-center">
-                        <div className="w-12 h-12 border-4 border-[#a6bca2] rounded grid grid-cols-2 gap-1 p-1">
-                          <div className="bg-[#a6bca2] rounded-sm" /><div className="bg-[#a6bca2] rounded-sm" />
-                          <div className="bg-[#a6bca2] rounded-sm" /><div className="bg-[#a6bca2] rounded-sm" />
-                        </div>
-                      </div>
-                      <div className="text-sm text-[var(--color-text-muted)]">Scan to Verify Passport</div>
-                      <div className="font-bold text-sm text-[var(--color-text)]">ID: {detail.passport_id}</div>
-                      <div className="text-[10px] text-[var(--color-text-muted)] truncate max-w-full">
-                        {detail.qr_data}
-                      </div>
-                    </div>
                   </>
+                )}
+
+                {detail.passport_id && detail.qr_data ? (
+                  <div className="bg-[var(--color-bg)] rounded-xl p-6 flex flex-col items-center gap-3 mt-4 text-center">
+                    <div className="bg-white rounded-xl p-3">
+                      <QRCode value={detail.qr_data} size={160} title={`Verify passport ${detail.passport_id}`} />
+                    </div>
+                    <div className="text-sm text-[var(--color-text-muted)]">Scan to Verify Passport</div>
+                    <div className="font-bold text-sm text-[var(--color-text)]">ID: {detail.passport_id}</div>
+                    <a href={detail.qr_data} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#358a6f] underline">
+                      Open public passport
+                    </a>
+                  </div>
+                ) : (
+                  <p className="mt-4 text-sm text-[var(--color-text-muted)]">No saved passport is linked to this dispatch.</p>
                 )}
 
                 {detail.status === "withdrawal" && detail.withdrawal_detail && (

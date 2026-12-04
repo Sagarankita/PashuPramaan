@@ -336,6 +336,7 @@ def update_latest_unverified(
     lab_results: dict,
     safety: dict,
     extra_timeline: list,
+    passport_id: Optional[str] = None,
 ) -> None:
     client = _client()
     if client is None:
@@ -348,6 +349,8 @@ def update_latest_unverified(
         )
         if product:
             query = query.ilike("product_type", product)
+        if passport_id:
+            query = query.eq("id", passport_id)
         found = query.order("issue_date", desc=True).limit(1).execute()
         rows = found.data or []
         if not rows:

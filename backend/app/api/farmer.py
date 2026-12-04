@@ -438,6 +438,9 @@ def issue_passport(req: PassportIssueReq, db: Session = Depends(get_db), current
     else:
         lab_row = _create_lab_sample(db, farm, animal_id, req.product)
     product_type = lab_row["product_type"]
+    dispatch = db.query(FarmerDispatch).filter_by(id=lab_row["dispatch_id"]).first()
+    if dispatch is None:
+        raise HTTPException(status_code=404, detail="Farmer dispatch not found")
     date_label = datetime.utcnow().strftime("%d %b %Y")
     passport_id = f"PP-2026-{uuid.uuid4().hex[:8].upper()}"
 
@@ -458,6 +461,10 @@ def issue_passport(req: PassportIssueReq, db: Session = Depends(get_db), current
             status_code=502,
             detail="Could not publish the public passport. Check SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.",
         )
+
+    # Keep the exact published identity so reopening this dispatch shows the same QR.
+    dispatch.passportId = passport_id
+    db.commit()
     
     lab_status = "No assay on file"
     if sc_res["lab_assay"]["available"]:
@@ -505,6 +512,7 @@ def send_to_lab(req: PassportIssueReq, db: Session = Depends(get_db), current_us
 def get_dispatch_detail(dispatchId: str, db: Session = Depends(get_db)):
     from app.models import FarmerDispatch
     from fastapi import HTTPException
+    from app.supabase_passports import qr_verify_url
     
     d = db.query(FarmerDispatch).filter_by(id=dispatchId).first()
     if not d:
@@ -529,8 +537,8 @@ def get_dispatch_detail(dispatchId: str, db: Session = Depends(get_db)):
         "quantity": "250 L",
         "status": status_lower,
         "statusColor": status_color,
-        "qr_data": f"https://pashupramaan.gov.in/verify/{d.id}",
-        "passport_id": f"PP-{d.id}",
+        "qr_data": qr_verify_url(d.passportId) if d.passportId else None,
+        "passport_id": d.passportId,
         "mrlMeasuredPpm": d.mrlMeasuredPpm,
         "mrlPermittedPpm": d.mrlPermittedPpm,
         "timeline": []

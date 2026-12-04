@@ -451,6 +451,7 @@ def verify_result(resultId: str, req: VerificationRequest, db: Session = Depends
             lab_results=lab_results,
             safety=safety,
             extra_timeline=extra_timeline,
+            passport_id=fd.passportId if fd else None,
         )
 
     return {

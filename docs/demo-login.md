@@ -47,3 +47,21 @@ From `backend`:
 ```
 
 The backend tests use an isolated in-memory SQLite user table. They do not contact Neon or mutate clinical data.
+
+## Hosted dispatch and QR demonstration
+
+The hosted applications are separate Vercel projects:
+
+- Main workspace: `https://pashu-pramaan.vercel.app`
+- FastAPI backend: `https://pashupramaan-api.vercel.app`
+- Public QR verifier: `https://pashu-pramaan-verifier.vercel.app` (root directory `pashu-verifier`).
+
+Deploying code and entering a demo account do not populate the hosted database. After the base migrations and canonical seed have been applied to a dedicated demo database, run `python -m app.seed_lots` from `backend` with that database's `DATABASE_URL`. It adds missing records by ID: 11 released lots, three awaiting lab receipt, one blocked lot, and four animals/flocks. `app.seed_demo` only adds staff accounts. The lot seed was applied to the hosted Neon demo database on 2026-12-04; the live API then returned 15 farmer dispatches and 23 lab samples, before additional passport checks created demonstration dispatches.
+
+The backend needs `SUPABASE_URL` and the secret `SUPABASE_SERVICE_ROLE_KEY` for the passport Supabase project, plus `VERIFY_PUBLIC_BASE_URL=https://pashu-pramaan-verifier.vercel.app`. The verifier needs that same project's `NEXT_PUBLIC_SUPABASE_URL` and public `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Store these in their respective Vercel projects and redeploy after changes. Never put the service role key in the verifier. A Supabase database URL or a laptop's private network address is not a public verifier website URL.
+
+For a released-lot check, enter Farmer Demo, start a Milk dispatch for MP-105, and generate a passport. The QR must open `/verify/<passport_id>` on the public verifier and display the matching record. For the lab workflow, the seeded awaiting lots are `MLK-2026-00187` (MP-110), `MEAT-2026-00112` (MP-121), and `EGG-2026-00301` (FLK-SKD-01). Old QR images retain the address encoded when they were generated; generate a new passport after correcting the public base URL.
+
+Saved dispatch QRs require Alembic revision `4b7f26a901de`: run `alembic upgrade head` against the demo database before deploying the backend that uses `FarmerDispatch.passportId`. Generation records the actual ID only after Supabase publication succeeds. Dispatch details return that ID and a URL built from `VERIFY_PUBLIC_BASE_URL`; the modal renders a scannable QR and an Open public passport link, including for passports awaiting lab release. Lab verification uses the saved ID to update the correct passport when an animal has multiple lots. Legacy rows without a verified mapping show an explicit no-passport message. Do not infer passport IDs from dispatch IDs or associate old rows by animal alone.
+
+Regression checks: from `backend`, run `.venv/bin/python -m unittest test_dispatch_passport test_demo_login -v`; from the repo root run `npm test`, `npx tsc --noEmit`, and `npm run build`. The passport persistence tests use an isolated SQLite dispatch table and a mocked Supabase publisher.
